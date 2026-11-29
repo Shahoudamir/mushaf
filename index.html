@@ -18,6 +18,7 @@
 @font-face { font-family: 'KFGQPC HAFS'; src: url('./UthmanicHafs_V22.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'Amiri'; src: url('./Amiri-Regular.ttf') format('truetype'); font-display: swap; }
 html, body { margin: 0; min-height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { background: #0b3d2e; }
 #app { --g1:#0b3d2e; --g2:#0f5a43; --gold:#d4af5a; --gold2:#f1d98f; --cream:#fbf3dc; min-height: 100vh; background: linear-gradient(180deg,#0b3d2e,#08291f); color: var(--cream); font-family: 'Amiri', 'Noto Naskh Arabic', serif; font-size: 18px; line-height: 1.7; padding-bottom: calc(40px + env(safe-area-inset-bottom)); box-sizing: border-box; max-width: 640px; margin: 0 auto; }
 #app button, #app input, #app a { font-family: inherit; font-size: inherit; color: inherit; }
@@ -97,7 +98,7 @@ body { background: #0b3d2e; }
 .mq-pw.on, .mq-pend.on { background: rgba(212,175,90,.35); }
 .mq-pend { color: var(--gold2); }
 .mq-pbis { color: var(--cream); }
-.mq-pbanner { position: relative; text-align: center; width: 100%; font-size: 24px; color: var(--gold2); border: 2px solid var(--gold); border-radius: 8px; padding: 0 32px; box-sizing: border-box; background: linear-gradient(180deg,#0a3a2b,#062418); box-shadow: inset 0 0 0 3px #07231a, inset 0 0 0 4px rgba(212,175,90,.6); }
+.mq-pbanner { position: relative; text-align: center; width: 100%; font-size: 1.15em; color: var(--gold2); border: 2px solid var(--gold); border-radius: 8px; padding: 0 32px; box-sizing: border-box; background: linear-gradient(180deg,#0a3a2b,#062418); box-shadow: inset 0 0 0 3px #07231a, inset 0 0 0 4px rgba(212,175,90,.6); }
 .mq-med { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--gold); background: radial-gradient(circle,#14614a,#0a3a2b); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; font-family: 'Amiri', serif; color: var(--gold2); z-index: 1; }
 .mq-med i { font-style: normal; font-size: 9px; color: #fff; }
 .mq-med b { font-size: 15px; font-weight: 700; }
@@ -125,7 +126,7 @@ body { background: #0b3d2e; }
 .mq-pbanner::after { left: 9px; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
 .mq-pnum { border: 1.5px solid var(--gold); border-radius: 20px; padding: 0 16px; font-size: 17px; }
-.mq-frame.illum { border-width: 4px; box-shadow: inset 0 0 0 5px #04150e, inset 0 0 0 7px rgba(212,175,90,.7), inset 0 0 0 9px #04150e, inset 0 0 0 10px rgba(212,175,90,.45); }
+.mq-frame.illum { border-width: 3px; box-shadow: inset 0 0 0 5px #04150e, inset 0 0 0 7px rgba(212,175,90,.7), inset 0 0 0 9px #04150e, inset 0 0 0 10px rgba(212,175,90,.45); }
 .mq-pjump { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .mq-pjump button, .mq-pjump input { white-space: nowrap; }
 .mq-bar { flex-wrap: wrap; gap: 6px; }
@@ -359,7 +360,7 @@ var App = (function () {
             var items = lines[String(ln)] || [];
             if (!items.length) { h += '<div class="mq-pline"></div>'; continue; }
             if (items[0][0] === 0) {
-                h += '<div class="mq-pline center" style="flex-direction:column">' + '<div class="mq-pbanner">سُورَةُ ' + SURAHS[items[0][1] - 1].name + info(SURAHS[items[0][1] - 1]) + '</div>' + (items[1] && items[1][0] === 1 ? '<div class="mq-pbis" style="font-size:24px">' + BIS + '</div>' : '') + '</div>';
+                h += '<div class="mq-pline center" style="flex-direction:column">' + '<div class="mq-pbanner">سُورَةُ ' + SURAHS[items[0][1] - 1].name + info(SURAHS[items[0][1] - 1]) + '</div>' + (items[1] && items[1][0] === 1 ? '<div class="mq-pbis" style="font-size:1em">' + BIS + '</div>' : '') + '</div>';
                 continue;
             }
             h += '<div class="mq-pline">';
@@ -380,8 +381,11 @@ var App = (function () {
         return h;
     }
 
+    var APP_VERSION = 'v17';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
+        var ck = lsGet('mushaf.base.v1', null);
+        if (ck && ck.w === avail && ck.ver === APP_VERSION) { pageBaseSize.w = avail; pageBaseSize.v = ck.v; return ck.v; }
         var cv = fitPageLines.cv || (fitPageLines.cv = document.createElement('canvas').getContext('2d'));
         cv.font = '100px "KFGQPC HAFS","Amiri Quran",serif';
         var mx = 1;
@@ -399,7 +403,7 @@ var App = (function () {
             });
         });
         var v = Math.max(14, Math.min(34, avail / mx * 100 * 0.97));
-        pageBaseSize.w = avail; pageBaseSize.v = v; return v;
+        pageBaseSize.w = avail; pageBaseSize.v = v; lsSet('mushaf.base.v1', { w: avail, v: v, ver: APP_VERSION }); return v;
     }
     function fitPageLines() {
         var cont = document.getElementById('mq-plines');
@@ -423,6 +427,7 @@ var App = (function () {
         };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(apply); } else { apply(); }
     }
+    function resetPageFs() { state.pageFs = 0; lsSet('mushaf.pfs.v1', 0); render(); }
     function setPageFs(d) { state.pageFs = Math.max(-8, Math.min(8, state.pageFs + d)); lsSet('mushaf.pfs.v1', state.pageFs); render(); }
 
     function renderReader() {
@@ -502,9 +507,9 @@ var App = (function () {
     function renderSettings() {
         var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
         var h = '<div class="mq-page"><h2 class="mq-h">الإعدادات</h2>';
-        h += '<div class="mq-card"><div class="mq-small">حجم الخط</div>' +
-            '<input type="range" class="mq-range" min="22" max="48" value="' + state.fontSize + '" aria-label="حجم الخط" oninput="App.setFont(+this.value)">' +
-            '<div class="mq-cardtext" style="font-size:' + state.fontSize + 'px">ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ</div></div>';
+        h += '<div class="mq-card"><div class="mq-small">حجم الخط في عرض الصفحة</div><div class="mq-fs" style="margin:8px 0"><button type="button" onclick="App.setPageFs(-1)">أ-</button><button type="button" onclick="App.setPageFs(1)">أ+</button><button type="button" onclick="App.resetPageFs()">الأصل</button></div>' +
+            '<div class="mq-small">الحجم الحالي: ' + (pageBaseSize.v ? ar(Math.round((pageBaseSize.v + state.pageFs) * 10) / 10) : '') + ' px</div></div>';
+        h += '<div class="mq-card"><div class="mq-small">الإصدار</div><div class="mq-cardtext" style="font-size:18px">' + APP_VERSION + '</div></div>';
         h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
             '<li>لا يجمع التطبيق أي بيانات ولا يطلب تسجيل دخول.</li>' +
             '<li>المحفوظات لا تُرسل إلى أي مكان وتبقى على جهازك.</li>' +
@@ -595,6 +600,8 @@ var App = (function () {
         });
         if ('serviceWorker' in navigator && location.protocol === 'https:') {
             navigator.serviceWorker.register('sw.js').catch(function () {});
+            var hadCtl = !!navigator.serviceWorker.controller;
+            navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadCtl && !window.__mqReloaded) { window.__mqReloaded = true; location.reload(); } });
         }
     }
 
@@ -606,7 +613,7 @@ var App = (function () {
         playAyah: function (n, i) { startPlay({ kind: 'ayah', n: n, i: i }); },
         toggleMark: toggleMark, playSurah: playSurah, step: step, toggle: toggle,
         setRepeat: function () { state.repeat = !state.repeat; render(); },
-        setRate: setRate, setSleep: setSleep, setFont: setFont, setPageFs: setPageFs, seekTo: seekTo,
+        setRate: setRate, setSleep: setSleep, setFont: setFont, setPageFs: setPageFs, resetPageFs: resetPageFs, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         goPage: goPage, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, resume: resume
     };
