@@ -1,4 +1,4 @@
-var CACHE = 'mushaf-v4';
+var CACHE = 'mushaf-v5';
 var SHELL = [
     './',
     'index.html',

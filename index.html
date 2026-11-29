@@ -325,7 +325,7 @@ var App = (function () {
             var items = lines[String(ln)] || [];
             if (!items.length) { h += '<div class="mq-pline"></div>'; continue; }
             if (items[0][0] === 0) {
-                h += '<div class="mq-pline center"><div class="mq-pbanner">سُورَةُ ' + SURAHS[items[0][1] - 1].name + '</div></div>';
+                h += '<div class="mq-pline center" style="flex-direction:column">' + '<div class="mq-pbanner">سُورَةُ ' + SURAHS[items[0][1] - 1].name + '</div>' + (items[1] && items[1][0] === 1 ? '<div class="mq-pbis" style="font-size:24px">' + BIS + '</div>' : '') + '</div>';
                 continue;
             }
             h += '<div class="mq-pline">';
