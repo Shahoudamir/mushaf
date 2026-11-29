@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>المصحف الشريف</title>
 <meta name="description" content="قراءة القرآن كاملاً بالخط العثماني، استماع بصوت الشيخ مشاري راشد العفاسي، وتنزيل السور.">
 <meta name="theme-color" content="#0b3d2e">
@@ -121,6 +121,23 @@ body { background: #0b3d2e; }
 @keyframes mqflipB { from { transform: perspective(900px) rotateY(-55deg) translateX(30px); opacity: .15; transform-origin: right center; } to { transform: none; opacity: 1; } }
 #mq-fr.flipF { animation: mqflipF .38s ease-out; transform-origin: left center; }
 #mq-fr.flipB { animation: mqflipB .38s ease-out; transform-origin: right center; }
+
+.mq-pv { position: fixed; left: 0; right: 0; top: 0; height: var(--vh, 100vh); box-sizing: border-box; display: flex; flex-direction: column; background: #07231a; padding: calc(4px + env(safe-area-inset-top)) 6px calc(4px + env(safe-area-inset-bottom)); z-index: 1; }
+.mq-pv .mq-phead { flex: 0 0 auto; height: 30px; margin: 0 0 2px; }
+.mq-pv .mq-pcell { font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.mq-pv .mq-plines { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; display: grid; padding: 0; overflow: hidden; }
+.mq-pv .mq-pline { min-height: 0; line-height: 1.2; overflow: hidden; }
+.mq-pv .mq-pfoot { flex: 0 0 auto; border-top: 0; margin-top: 2px; padding-top: 0; height: 32px; font-size: 13px; }
+.mq-pv .mq-pnum { background: none; border: 1.5px solid var(--gold); border-radius: 20px; padding: 2px 16px; font-size: 17px; color: var(--gold2); font-family: inherit; }
+.mq-pv .mq-hz { opacity: .8; }
+.mq-pv .mq-pbanner { height: calc(100% - 4px); min-height: 0; font-size: 1.05em; }
+.mq-pv .mq-pbanner.top { height: 30px; }
+.mq-pv .mq-med { width: 26px; height: 26px; }
+.mq-pv .mq-med i { font-size: 6px; } .mq-pv .mq-med b { font-size: 11px; }
+.mq-pv .mq-pline.center { padding: 0; }
+.mq-tabs.hid { display: none; }
+.mq-tabs.cp:not(.hid) { position: fixed; top: 0; left: 0; right: 0; z-index: 30; }
+.mq-chrome { position: fixed; top: 44px; left: 0; right: 0; z-index: 30; background: #0a3427; padding: 8px; border-bottom: 1px solid rgba(212,175,90,.5); }
 .mq-pbanner::before, .mq-pbanner::after { display:none; content: ''; position: absolute; top: 50%; width: 10px; height: 10px; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); border-radius: 2px; background: #062418; }
 .mq-pbanner::before { right: 9px; }
 .mq-pbanner::after { left: 9px; }
@@ -134,7 +151,6 @@ body { background: #0b3d2e; }
 .mq-pjump { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .mq-pjump button, .mq-pjump input { white-space: nowrap; }
 .mq-bar { flex-wrap: wrap; gap: 6px; }
-#mq-fr { padding: 10px 7px 12px; }
 .mq-page:has(#mq-fr) { padding-left: 8px; padding-right: 8px; }
 .mq-pjump input { width: 64px; text-align: center; padding: 6px 4px; border-radius: 10px; border: 1px solid rgba(212,175,90,.5); background: rgba(255,255,255,.07); min-height: 40px; box-sizing: border-box; }
 </style>
@@ -151,7 +167,7 @@ var App = (function () {
     var state = {
         tab: 'quran', open: null, page: null, pageMode: true, mode: null, playing: false, cur: 0, dur: 0,
         rate: 1, repeat: false, sleepAt: null, q: '', filter: 'all',
-        marks: [], last: null, lastPage: null, pageFs: 0, fontSize: 30, sel: null, audioErr: false,
+        marks: [], last: null, lastPage: null, pageFs: 0, chrome: false, fontSize: 30, sel: null, audioErr: false,
         integrity: '..'
     };
     var audio = document.getElementById('audio');
@@ -352,19 +368,23 @@ var App = (function () {
         var juz = pg[0], hizb = pg[1], firstGa = pg[2], lines = pg[3];
         var firstSurah = SURAHS[GA_SURAH[firstGa] - 1];
         var curGa = state.mode && state.mode.kind === 'ayah' ? gaOf(state.mode.n, state.mode.i + 1) : 0;
-        var h = '<div class="mq-page">';
-        h += '<div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
-            '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
-            '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button>' +
-                        '<div class="mq-fs"><button type="button" aria-label="تصغير" onclick="App.setPageFs(-1)">أ-</button><button type="button" aria-label="تكبير" onclick="App.setPageFs(1)">أ+</button></div></div></div>';
-        h += '<div class="mq-frame' + (state.page <= 2 ? ' illum' : '') + (state.flipDir === 1 ? ' flipF' : state.flipDir === -1 ? ' flipB' : '') + '" id="mq-fr">'; state.flipDir = 0;
-        h += '<div class="mq-phead"><span class="mq-pcell">الجُزْءُ ' + JN[juz - 1] + '</span><span class="mq-pcell">سُورَةُ ' + firstSurah.name + ' · ' + ar(firstSurah.n) + '</span></div>';
-        h += '<div class="mq-plines" id="mq-plines">';
-        for (var ln = 1; ln <= 15; ln++) {
+        var rows = state.page <= 2 ? 8 : 15;
+        var topBanner = null;
+        var l1 = lines['1'] || [];
+        if (l1.length && l1[0][0] === 0 && (l1.length > 1 || state.page <= 2)) topBanner = l1[0][1];
+        var h = '<div class="mq-pv' + (state.flipDir === 1 ? ' flipF' : state.flipDir === -1 ? ' flipB' : '') + '" id="mq-fr">'; state.flipDir = 0;
+        if (topBanner) h += '<div class="mq-phead"><div class="mq-pbanner top">سُورَةُ ' + SURAHS[topBanner - 1].name + info(SURAHS[topBanner - 1]) + '</div></div>';
+        else h += '<div class="mq-phead"><span class="mq-pcell">الجُزْءُ ' + JN[juz - 1] + '</span><span class="mq-pcell">سُورَةُ ' + firstSurah.name + ' · ' + ar(firstSurah.n) + '</span></div>';
+        h += '<div class="mq-plines" id="mq-plines" style="grid-template-rows:repeat(' + rows + ',1fr)">';
+        for (var ln = 1; ln <= rows; ln++) {
             var items = lines[String(ln)] || [];
             if (!items.length) { h += '<div class="mq-pline"></div>'; continue; }
             if (items[0][0] === 0) {
-                h += '<div class="mq-pline center" style="flex-direction:column">' + '<div class="mq-pbanner">سُورَةُ ' + SURAHS[items[0][1] - 1].name + info(SURAHS[items[0][1] - 1]) + '</div>' + (items[1] && items[1][0] === 1 ? '<div class="mq-pbis" style="font-size:1em">' + BIS + '</div>' : '') + '</div>';
+                if (ln === 1 && topBanner) {
+                    h += (items[1] && items[1][0] === 1) ? '<div class="mq-pline center"><span class="mq-pbis">' + BIS + '</span></div>' : '<div class="mq-pline"></div>';
+                } else {
+                    h += '<div class="mq-pline center"><div class="mq-pbanner">سُورَةُ ' + SURAHS[items[0][1] - 1].name + info(SURAHS[items[0][1] - 1]) + '</div></div>';
+                }
                 continue;
             }
             h += '<div class="mq-pline">';
@@ -376,13 +396,17 @@ var App = (function () {
             h += '</div>';
         }
         h += '</div>';
-        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span>الحِزْبُ ' + ar(hizb) + '</span><span class="mq-pnum">' + ar(state.page) + '</span><span>' + ar(state.page) + ' / ٦٠٤</span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
-        h += '</div>';
+        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-hz">الحِزْبُ ' + ar(hizb) + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + ar(state.page) + '</button><span class="mq-hz">' + ar(state.page) + ' / ٦٠٤</span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
+        if (state.chrome) {
+            h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
+                '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
+                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div></div>';
+        }
         h += errNote() + '</div>';
         return h;
     }
 
-    var APP_VERSION = 'v18';
+    var APP_VERSION = 'v19';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -403,38 +427,26 @@ var App = (function () {
                 if (n > 1 && w > mx) mx = w;
             });
         });
-        var v = Math.max(14, Math.min(34, avail / mx * 100 * 0.97));
+        var v = Math.max(14, Math.min(40, avail / mx * 100 * 0.97));
         pageBaseSize.w = avail; pageBaseSize.v = v; lsSet('mushaf.base.v1', { w: avail, v: v, ver: APP_VERSION }); return v;
+    }
+    function setVh() {
+        var v = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        document.documentElement.style.setProperty('--vh', v + 'px');
     }
     function fitPageLines() {
         var cont = document.getElementById('mq-plines');
         if (!cont) return;
+        setVh();
         var apply = function () {
             var avail = cont.clientWidth - 6;
-            var fs = Math.max(12, Math.min(40, pageBaseSize(avail) + state.pageFs));
-            cont.style.fontSize = fs + 'px';
-            var vh = function () { return (window.visualViewport && window.visualViewport.height) || window.innerHeight; };
-            var minH = 15 * fs * 1.5;
-            cont.style.height = '300px';
-            var pg = document.querySelector('.mq-page');
-            var ex = document.documentElement.scrollHeight - vh();
-            var bt = pg ? pg.getBoundingClientRect().bottom + window.scrollY : 0;
-            var free = vh() - (bt - (window.scrollY || 0)) - 4;
-            cont.style.height = Math.max(minH, 300 + free) + 'px';
-            ex = document.documentElement.scrollHeight - vh();
-            if (ex > 0) cont.style.height = Math.max(minH, parseFloat(cont.style.height) - ex) + 'px';
-            Array.prototype.forEach.call(cont.children, function (row) {
-                if (row.classList.contains('center') || !row.textContent.trim()) { return; }
-                var w = 0, kids = row.children;
-                for (var i = 0; i < kids.length; i++) w += kids[i].getBoundingClientRect().width + 2;
-                if (w < avail * 0.72) { row.style.justifyContent = 'center'; row.style.gap = (fs * 0.28) + 'px'; }
-            });
+            cont.style.fontSize = pageBaseSize(avail) + 'px';
         };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(apply); } else { apply(); }
     }
     (function () {
         var tm = null;
-        var again = function () { clearTimeout(tm); tm = setTimeout(function () { if (state.tab === 'quran' && state.page && state.page <= 604 && PAGES) fitPageLines(); }, 150); };
+        var again = function () { clearTimeout(tm); tm = setTimeout(function () { setVh(); }, 150); };
         window.addEventListener('resize', again); window.addEventListener('orientationchange', again);
         if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
     })();
@@ -518,8 +530,7 @@ var App = (function () {
     function renderSettings() {
         var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
         var h = '<div class="mq-page"><h2 class="mq-h">الإعدادات</h2>';
-        h += '<div class="mq-card"><div class="mq-small">حجم الخط في عرض الصفحة</div><div class="mq-fs" style="margin:8px 0"><button type="button" onclick="App.setPageFs(-1)">أ-</button><button type="button" onclick="App.setPageFs(1)">أ+</button><button type="button" onclick="App.resetPageFs()">الأصل</button></div>' +
-            '<div class="mq-small">الحجم الحالي: ' + (pageBaseSize.v ? ar(Math.round((pageBaseSize.v + state.pageFs) * 10) / 10) : '') + ' px</div></div>';
+        h += '<div class="mq-card"><div class="mq-small">حجم الخط في عرض الصفحة</div><div class="mq-cardtext" style="font-size:18px">ثابت: ' + (pageBaseSize.v ? ar(Math.round(pageBaseSize.v * 10) / 10) : '') + ' px</div></div>';
         h += '<div class="mq-card"><div class="mq-small">الإصدار</div><div class="mq-cardtext" style="font-size:18px">' + APP_VERSION + '</div></div>';
         h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
             '<li>لا يجمع التطبيق أي بيانات ولا يطلب تسجيل دخول.</li>' +
@@ -537,10 +548,12 @@ var App = (function () {
         if (!SURAHS) return;
         var tabs = [['quran', 'المصحف', '📖'], ['listen', 'الاستماع', '🎧'], ['saved', 'المحفوظات', '🔖'], ['settings', 'الإعدادات', '⚙']];
         var h = (state.tab === 'quran' && state.page && PAGES) ? '' : '<header class="mq-head"><div class="mq-title">المصحف الشريف</div></header>';
-        h += '<nav class="mq-tabs' + (state.tab === 'quran' && state.page && PAGES ? ' cp' : '') + '">' + tabs.map(function (t) {
+        var pv = state.tab === 'quran' && state.page && state.page <= 604 && PAGES;
+        if (pv) setVh();
+        h += '<nav class="mq-tabs' + (pv ? ' cp' + (state.chrome ? '' : ' hid') : '') + '">' + tabs.map(function (t) {
             return '<button type="button" class="' + (state.tab === t[0] ? 'on' : '') + '" onclick="App.go(\'' + t[0] + '\')"><span>' + t[2] + '</span>' + t[1] + '</button>';
         }).join('') + '</nav>';
-        if (state.mode && state.tab !== 'listen') {
+        if (state.mode && state.tab !== 'listen' && !pv) {
             var nowS = SURAHS[state.mode.n - 1];
             h += '<div class="mq-mini" id="mq-mini"><button type="button" id="mq-minibtn" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' +
                 '<span onclick="App.go(\'listen\')">' + nowS.name + (state.mode.kind === 'ayah' ? ' · آية ' + ar(state.mode.i + 1) : '') + '</span></div>';
@@ -595,7 +608,7 @@ var App = (function () {
         state.marks = lsGet('mushaf.bookmarks.v1', []);
         state.last = lsGet('mushaf.last.v1', null);
         state.lastPage = lsGet('mushaf.lastpage.v1', null);
-        state.pageFs = +lsGet('mushaf.pfs.v1', 0) || 0;
+        state.pageFs = 0;
         state.pageMode = true;
         state.fontSize = lsGet('mushaf.font.v1', 30);
         Promise.all([
@@ -624,7 +637,7 @@ var App = (function () {
         playAyah: function (n, i) { startPlay({ kind: 'ayah', n: n, i: i }); },
         toggleMark: toggleMark, playSurah: playSurah, step: step, toggle: toggle,
         setRepeat: function () { state.repeat = !state.repeat; render(); },
-        setRate: setRate, setSleep: setSleep, setFont: setFont, setPageFs: setPageFs, resetPageFs: resetPageFs, seekTo: seekTo,
+        setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         goPage: goPage, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, resume: resume
     };
