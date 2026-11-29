@@ -50,7 +50,7 @@ body { background: #0b3d2e; }
 .mq-frame { border: 3px double var(--gold); border-radius: 14px; padding: 12px 12px 16px; background: #07231a; box-shadow: inset 0 0 0 4px #04150e, inset 0 0 0 5px rgba(212,175,90,.5); }
 .mq-juz { display: flex; justify-content: space-between; font-size: 14px; color: #c8d9cf; border-bottom: 1px solid rgba(212,175,90,.3); padding-bottom: 4px; }
 .mq-banner { position: relative; margin: 14px auto 6px; text-align: center; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; font-size: 34px; color: var(--gold2); border: 2px solid var(--gold); border-radius: 8px; padding: 4px 40px; background: linear-gradient(180deg,#0a3a2b,#062418); box-shadow: inset 0 0 0 3px #07231a, inset 0 0 0 4px rgba(212,175,90,.6); }
-.mq-banner::before, .mq-banner::after { content: ''; position: absolute; top: 50%; width: 13px; height: 13px; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); border-radius: 2px; background: #062418; }
+.mq-banner::before, .mq-banner::after { display:none; content: ''; position: absolute; top: 50%; width: 13px; height: 13px; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); border-radius: 2px; background: #062418; }
 .mq-banner::before { right: 12px; }
 .mq-banner::after { left: 12px; }
 .mq-bis { text-align: center; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; font-size: 28px; margin: 8px 0; color: var(--cream); }
@@ -97,9 +97,15 @@ body { background: #0b3d2e; }
 .mq-pend { color: var(--gold2); }
 .mq-pbis { color: var(--cream); }
 .mq-pbanner { position: relative; text-align: center; width: 100%; font-size: 24px; color: var(--gold2); border: 2px solid var(--gold); border-radius: 8px; padding: 0 32px; box-sizing: border-box; background: linear-gradient(180deg,#0a3a2b,#062418); box-shadow: inset 0 0 0 3px #07231a, inset 0 0 0 4px rgba(212,175,90,.6); }
-.mq-binfo { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); font-family: 'Amiri', serif; font-size: 11px; color: var(--gold); white-space: nowrap; }
-.mq-banner .mq-binfo { font-size: 13px; left: 34px; }
-.mq-pbanner::before, .mq-pbanner::after { content: ''; position: absolute; top: 50%; width: 10px; height: 10px; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); border-radius: 2px; background: #062418; }
+.mq-med { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--gold); background: radial-gradient(circle,#14614a,#0a3a2b); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; font-family: 'Amiri', serif; color: var(--gold2); z-index: 1; }
+.mq-med i { font-style: normal; font-size: 9px; color: #fff; }
+.mq-med b { font-size: 15px; font-weight: 700; }
+.mq-medl { left: 6px; } .mq-medr { right: 6px; }
+.mq-banner .mq-med { width: 48px; height: 48px; } .mq-banner .mq-med i { font-size: 10px; } .mq-banner .mq-med b { font-size: 18px; }
+.mq-banner .mq-medl { left: 10px; } .mq-banner .mq-medr { right: 10px; }
+.mq-banner { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.mq-pbanner { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.mq-pbanner::before, .mq-pbanner::after { display:none; content: ''; position: absolute; top: 50%; width: 10px; height: 10px; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); border-radius: 2px; background: #062418; }
 .mq-pbanner::before { right: 9px; }
 .mq-pbanner::after { left: 9px; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
@@ -134,7 +140,7 @@ var App = (function () {
     function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
     function norm(s) { return s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
     function Z(t) { return String(t).replace(/\u06DF/g, '\u06E0'); }
-    function info(s) { return '<span class="mq-binfo">' + ar(s.c) + ' آية · ' + (s.t === 'م' ? 'مكية' : 'مدنية') + '</span>'; }
+    function info(s) { return '<span class="mq-med mq-medl"><i>آياتها</i><b>' + ar(s.c) + '</b></span><span class="mq-med mq-medr"><i>ترتيبها</i><b>' + ar(s.n) + '</b></span>'; }
     function gaOf(s, a) { return SURAHS[s - 1].g + a; }
     function parseNum(v) { return parseInt(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10) || 0; }
     function fmt(t) { if (!isFinite(t)) t = 0; var m = Math.floor(t / 60), s = Math.floor(t % 60); return ar(m + ':' + String(s).padStart(2, '0')); }
