@@ -445,7 +445,7 @@ var App = (function () {
         return h;
     }
 
-    var APP_VERSION = 'v21';
+    var APP_VERSION = 'v22';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -466,7 +466,7 @@ var App = (function () {
                 if (n > 1 && w > mx) mx = w;
             });
         });
-        var v = Math.max(14, Math.min(40, avail / mx * 100 * 0.97));
+        var v = Math.max(14, Math.min(40, avail / mx * 100 * 0.95));
         pageBaseSize.w = avail; pageBaseSize.v = v; lsSet('mushaf.base.v1', { w: avail, v: v, ver: APP_VERSION }); return v;
     }
     function setVh() {
