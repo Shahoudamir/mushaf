@@ -114,7 +114,7 @@ body { background: #0b3d2e; }
 .mq-bar.pv button, .mq-bar.pv input { font-size: 13px; padding: 4px 8px; }
 .mq-bar.pv input { width: 44px; text-align: center; box-sizing: border-box; }
 .mq-page:has(#mq-fr) { padding-top: 6px; padding-bottom: 8px; }
-.mq-page:has(#mq-fr) .mq-navrow { margin-top: 6px; }
+.mq-page:has(#mq-fr) { padding-bottom: 4px; }
 .mq-page:has(#mq-fr) .mq-navrow button { padding: 5px 10px; font-size: 13px; }
 .mq-plines { aspect-ratio: auto !important; }
 @keyframes mqflipF { from { transform: perspective(900px) rotateY(55deg) translateX(-30px); opacity: .15; transform-origin: left center; } to { transform: none; opacity: 1; } }
@@ -125,6 +125,10 @@ body { background: #0b3d2e; }
 .mq-pbanner::before { right: 9px; }
 .mq-pbanner::after { left: 9px; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
+.mq-pnav { background: rgba(255,255,255,.07); border: 1px solid rgba(212,175,90,.55); border-radius: 50%; width: 30px; height: 30px; color: var(--gold2); font-size: 20px; line-height: 1; padding: 0; }
+.mq-pnav:disabled { opacity: .3; }
+.mq-tabs.cp button { flex-direction: row; justify-content: center; gap: 4px; font-size: 12px; padding: 3px 0; }
+.mq-tabs.cp { padding: 3px 6px; }
 .mq-pnum { border: 1.5px solid var(--gold); border-radius: 20px; padding: 0 16px; font-size: 17px; }
 .mq-frame.illum { border-width: 3px; box-shadow: inset 0 0 0 5px #04150e, inset 0 0 0 7px rgba(212,175,90,.7), inset 0 0 0 9px #04150e, inset 0 0 0 10px rgba(212,175,90,.45); }
 .mq-pjump { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
@@ -372,16 +376,13 @@ var App = (function () {
             h += '</div>';
         }
         h += '</div>';
-        h += '<div class="mq-pfoot"><span>الحِزْبُ ' + ar(hizb) + '</span><span class="mq-pnum">' + ar(state.page) + '</span><span>٦٠٤ / ' + ar(state.page) + '</span></div>';
+        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span>الحِزْبُ ' + ar(hizb) + '</span><span class="mq-pnum">' + ar(state.page) + '</span><span>' + ar(state.page) + ' / ٦٠٤</span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         h += '</div>';
-        h += '<div class="mq-navrow">' +
-            '<button type="button" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')">‹ الصفحة السابقة</button>' +
-            '<button type="button" ' + '' + ' onclick="App.goPage(' + (state.page + 1) + ')">الصفحة التالية ›</button></div>';
         h += errNote() + '</div>';
         return h;
     }
 
-    var APP_VERSION = 'v17';
+    var APP_VERSION = 'v18';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -412,11 +413,15 @@ var App = (function () {
             var avail = cont.clientWidth - 6;
             var fs = Math.max(12, Math.min(40, pageBaseSize(avail) + state.pageFs));
             cont.style.fontSize = fs + 'px';
+            var vh = function () { return (window.visualViewport && window.visualViewport.height) || window.innerHeight; };
+            var minH = 15 * fs * 1.5;
             cont.style.height = '300px';
-            var nv = document.querySelector('.mq-page .mq-navrow'); var ov = nv ? nv.getBoundingClientRect().bottom + 10 - window.innerHeight : 0;
-            var minH = 15 * fs * 1.75;
-            cont.style.height = Math.max(minH, 300 - ov - 4) + 'px';
-            var ex = document.documentElement.scrollHeight - window.innerHeight;
+            var pg = document.querySelector('.mq-page');
+            var ex = document.documentElement.scrollHeight - vh();
+            var bt = pg ? pg.getBoundingClientRect().bottom + window.scrollY : 0;
+            var free = vh() - (bt - (window.scrollY || 0)) - 4;
+            cont.style.height = Math.max(minH, 300 + free) + 'px';
+            ex = document.documentElement.scrollHeight - vh();
             if (ex > 0) cont.style.height = Math.max(minH, parseFloat(cont.style.height) - ex) + 'px';
             Array.prototype.forEach.call(cont.children, function (row) {
                 if (row.classList.contains('center') || !row.textContent.trim()) { return; }
@@ -427,6 +432,12 @@ var App = (function () {
         };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(apply); } else { apply(); }
     }
+    (function () {
+        var tm = null;
+        var again = function () { clearTimeout(tm); tm = setTimeout(function () { if (state.tab === 'quran' && state.page && state.page <= 604 && PAGES) fitPageLines(); }, 150); };
+        window.addEventListener('resize', again); window.addEventListener('orientationchange', again);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', again);
+    })();
     function resetPageFs() { state.pageFs = 0; lsSet('mushaf.pfs.v1', 0); render(); }
     function setPageFs(d) { state.pageFs = Math.max(-8, Math.min(8, state.pageFs + d)); lsSet('mushaf.pfs.v1', state.pageFs); render(); }
 
@@ -526,7 +537,7 @@ var App = (function () {
         if (!SURAHS) return;
         var tabs = [['quran', 'المصحف', '📖'], ['listen', 'الاستماع', '🎧'], ['saved', 'المحفوظات', '🔖'], ['settings', 'الإعدادات', '⚙']];
         var h = (state.tab === 'quran' && state.page && PAGES) ? '' : '<header class="mq-head"><div class="mq-title">المصحف الشريف</div></header>';
-        h += '<nav class="mq-tabs">' + tabs.map(function (t) {
+        h += '<nav class="mq-tabs' + (state.tab === 'quran' && state.page && PAGES ? ' cp' : '') + '">' + tabs.map(function (t) {
             return '<button type="button" class="' + (state.tab === t[0] ? 'on' : '') + '" onclick="App.go(\'' + t[0] + '\')"><span>' + t[2] + '</span>' + t[1] + '</button>';
         }).join('') + '</nav>';
         if (state.mode && state.tab !== 'listen') {
