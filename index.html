@@ -407,7 +407,7 @@ var App = (function () {
     }
 
     var GAPW = 3, FITF = 0.99;
-    var APP_VERSION = 'v24';
+    var APP_VERSION = 'v25';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -441,7 +441,22 @@ var App = (function () {
         setVh();
         var apply = function () {
             var avail = cont.clientWidth - 2;
-            cont.style.fontSize = pageBaseSize(avail) + 'px';
+            var base = pageBaseSize(avail);
+            cont.style.fontSize = base + 'px';
+            Array.prototype.forEach.call(cont.children, function (row) {
+                if (row.classList.contains('center') || !row.textContent.trim()) return;
+                row.style.fontSize = base + 'px'; row.style.justifyContent = ''; row.style.gap = '';
+                var kids = row.children, w = 0, i;
+                for (i = 0; i < kids.length; i++) w += kids[i].getBoundingClientRect().width;
+                w += Math.max(0, kids.length - 1) * 0.03 * base;
+                var ratio = avail / Math.max(w, 1);
+                var maxH = Math.max(12, (row.clientHeight || 40) / 1.22);
+                if (ratio > 1.25) { row.style.justifyContent = 'center'; row.style.gap = '.35em'; row.style.fontSize = Math.min(base * 1.3, maxH) + 'px'; return; }
+                var fs = Math.max(12, Math.min(maxH, base * ratio * 0.99));
+                row.style.fontSize = fs + 'px';
+                var guard = 0;
+                while (row.scrollWidth > row.clientWidth + 0.5 && guard++ < 8) { fs *= 0.99; row.style.fontSize = fs + 'px'; }
+            });
         };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(apply); } else { apply(); }
     }
