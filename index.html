@@ -204,6 +204,11 @@ body.day .mq-pv .mq-pfoot .mq-hz { color: #030000; order: 2; opacity: 1; }
 .mq-themebtns button.on { background: var(--gold); color: #0b3d2e; }
 body.day .mq-themebtns button { background: #f0e4d6; border-color: #c5ab92; color: #030000; }
 body.day .mq-themebtns button.on { background: #946d44; color: #fff; }
+
+#app .mq-pv .mq-rec { min-height: 0; height: 26px; padding: 0 10px; border: 1px solid rgba(212,175,90,.55); border-radius: 16px; background: rgba(255,255,255,.07); color: var(--gold2); font-size: 13px; line-height: 1; white-space: nowrap; }
+#app .mq-pv .mq-rcplay { min-width: 34px; font-size: 12px; padding: 0 8px; background: var(--gold); color: #0b3d2e; border-color: var(--gold); }
+body.day .mq-pv .mq-rec { color: #030000; border-color: #c5ab92; background: #fffcf7; order: 5; }
+body.day #app .mq-pv .mq-rcplay { order: 4; background: #946d44; color: #fff; border-color: #946d44; }
 </style>
 </head>
 <body>
@@ -339,10 +344,10 @@ var App = (function () {
         render();
     }
     function followPage() {
-        if (!state.pageMode || !PAGES || state.page === null || !state.mode || state.mode.kind !== 'ayah') return;
+        if (!RECITE_ON || !state.pageMode || !PAGES || state.page === null || !state.mode || state.mode.kind !== 'ayah') return;
         var ga = gaOf(state.mode.n, state.mode.i + 1);
         var pg = PAGE_OF[ga];
-        if (pg && pg !== state.page) { state.page = pg; lsSet('mushaf.lastpage.v1', pg); }
+        if (pg && pg !== state.page) { state.flipDir = pg > state.page ? 1 : -1; state.page = pg; lsSet('mushaf.lastpage.v1', pg); }
     }
     function goPage(n) {
         n = Math.min(605, Math.max(1, n));
@@ -369,7 +374,13 @@ var App = (function () {
             window.scrollTo(0, 0); render();
         }
     }
+    function setRecite(on) {
+        RECITE_ON = !!on; lsSet('mushaf.recite.v1', RECITE_ON);
+        if (!RECITE_ON && !audio.paused) audio.pause();
+        render();
+    }
     function tapWord(ga) {
+        if (!RECITE_ON) return;
         var s = GA_SURAH[ga], a = GA_AYAH[ga];
         state.last = { s: s, a: a }; lsSet('mushaf.last.v1', state.last);
         startPlay({ kind: 'ayah', n: s, i: a - 1 });
@@ -418,7 +429,7 @@ var App = (function () {
         var pg = PAGES[state.page - 1];
         var juz = pg[0], hizb = pg[1], firstGa = pg[2], lines = pg[3];
         var firstSurah = SURAHS[GA_SURAH[firstGa] - 1];
-        var curGa = state.mode && state.mode.kind === 'ayah' ? gaOf(state.mode.n, state.mode.i + 1) : 0;
+        var curGa = RECITE_ON && state.mode && state.mode.kind === 'ayah' ? gaOf(state.mode.n, state.mode.i + 1) : 0;
         var rows = state.page <= 2 ? 8 : 15;
         var topBanner = null;
         var l1 = lines['1'] || [];
@@ -449,7 +460,7 @@ var App = (function () {
             h += '</div>';
         }
         h += '</div>';
-        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-hz' + (state.page === 1 || PAGES[state.page - 2][1] !== hizb ? ' nh' : '') + '">الحِزْبُ ' + (dayM ? hizb : ar(hizb)) + '</span><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button><span class="mq-hz">' + ar(state.page) + ' / ٦٠٤</span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
+        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-hz' + (state.page === 1 || PAGES[state.page - 2][1] !== hizb ? ' nh' : '') + '">الحِزْبُ ' + (dayM ? hizb : ar(hizb)) + '</span><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.toggleRecite()" aria-label="تبديل وضع التلاوة والقراءة">' + (RECITE_ON ? 'تلاوة + قراءة' : 'قراءة فقط') + '</button><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
                 '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
@@ -460,7 +471,8 @@ var App = (function () {
     }
 
     var GAPW = 3, FITF = 0.99;
-    var APP_VERSION = 'v28';
+    var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
+    var APP_VERSION = 'v29';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -710,7 +722,7 @@ var App = (function () {
         setRepeat: function () { state.repeat = !state.repeat; render(); },
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
-        goPage: goPage, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, resume: resume
+        goPage: goPage, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
 App.init();
