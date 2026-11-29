@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>try{if(JSON.parse(localStorage.getItem("mq-theme"))==="day"){document.documentElement.classList.add("day");document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("day");var m=document.querySelector('meta[name=theme-color]');if(m)m.content="#fffcf7"})}}catch(e){}</script>
 <style>
 @font-face { font-family: 'Amiri Quran'; src: url('./AmiriQuran-Regular.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'KFGQPC HAFS'; src: url('./UthmanicHafs_V22.ttf') format('truetype'); font-display: swap; }
@@ -153,6 +154,56 @@ body { background: #0b3d2e; }
 .mq-bar { flex-wrap: wrap; gap: 6px; }
 .mq-page:has(#mq-fr) { padding-left: 8px; padding-right: 8px; }
 .mq-pjump input { width: 64px; text-align: center; padding: 6px 4px; border-radius: 10px; border: 1px solid rgba(212,175,90,.5); background: rgba(255,255,255,.07); min-height: 40px; box-sizing: border-box; }
+
+/* Day mode (cream paper like the printed Madinah mushaf) */
+.mq-jz { display: none; }
+body.day { background: #fffcf7; }
+body.day #app { --gold:#946d44; --gold2:#5b3f1e; --cream:#030000; background: #fffcf7; color: #030000; }
+body.day .mq-tabs, body.day .mq-chrome { background: #f0e4d6; border-bottom-color: #c5ab92; }
+body.day .mq-tabs button { color: #5b3f1e; }
+body.day .mq-tabs button.on { color: #030000; background: rgba(148,109,68,.22); }
+body.day .mq-title, body.day .mq-h, body.day .mq-reciter, body.day .mq-sheet-t, body.day .mq-loading { color: #5b3f1e; }
+body.day .mq-search, body.day .mq-pjump input { background: #fff; border-color: #c5ab92; color: #030000; }
+body.day .mq-search::placeholder { color: #8a7660; }
+body.day .mq-chips button, body.day .mq-tools button, body.day .mq-sheet-b button, body.day .mq-navrow button, body.day .mq-ghost, body.day .mq-fs button, body.day .mq-grid button, body.day .mq-pnav { background: #f0e4d6; border-color: #c5ab92; color: #030000; }
+body.day .mq-chips button.on, body.day .mq-tools button.on, body.day .mq-picker button.on, body.day .mq-btn, body.day .mq-ctrl .mq-play, body.day .mq-mini { background: #946d44; color: #fff; }
+body.day .mq-mini button { color: #fff; }
+body.day .mq-small, body.day .mq-note, body.day .mq-en, body.day .mq-times, body.day .mq-empty p, body.day .mq-juz { color: #6f5b43; }
+body.day .mq-item { border-bottom-color: #e3ceb9; }
+body.day .mq-dia { color: #5b3f1e; }
+body.day .mq-card { background: #f8efe2; border-color: #d4b394; }
+body.day .mq-resume { background: #f0e4d6; border-color: #c5ab92; color: #030000; }
+body.day .mq-resume .mq-small { color: #6f5b43; }
+body.day .mq-frame { background: #fffcf7; box-shadow: inset 0 0 0 4px #fffcf7, inset 0 0 0 5px #d4b394; }
+body.day .mq-sheet { background: #fffcf7; box-shadow: 0 4px 16px rgba(91,63,30,.25); border-color: #c5ab92; }
+body.day .mq-picker, body.day .mq-pfoot { border-top-color: #e3ceb9; }
+body.day .mq-ay.on, body.day .mq-pw.on, body.day .mq-pend.on { background: rgba(148,109,68,.28); }
+body.day .mq-pv { background: #fffcf7; }
+body.day .mq-pend, body.day .mq-end { color: #946d44; }
+body.day .mq-disc { background: #f0e4d6; color: #030000; border-color: #946d44; box-shadow: 0 0 0 6px #fffcf7, 0 0 0 8px #946d44, 0 8px 24px rgba(91,63,30,.3); }
+body.day .mq-err { background: #fbe9e7; color: #8a2b22; border-color: #d98c84; }
+/* banner: cream centre, tan ornamental sides, thin brown border */
+body.day .mq-pbanner, body.day .mq-banner { color: #030000; border: 1.5px solid #946d44; border-radius: 6px; box-shadow: inset 0 0 0 2px #fffcf7, inset 0 0 0 3px #d4b394;
+  background: linear-gradient(90deg, #dcc6ab 0, #dcc6ab 22%, #f0e4d6 22%, #f0e4d6 78%, #dcc6ab 78%, #dcc6ab 100%); }
+body.day .mq-pv .mq-phead { height: 34px; margin: 0 0 4px; padding: 0 12px; box-sizing: border-box; align-items: center; }
+body.day .mq-pv .mq-pcell { flex: none; border: 0; background: none; box-shadow: none; color: #9a7f5f; font-size: 17px; padding: 0; }
+body.day .mq-pv .mq-pbanner.top { height: 42px; }
+body.day .mq-phead:has(.mq-pbanner.top) { height: 42px; padding: 0; }
+body.day .mq-pv .mq-pbanner { height: 44px; align-self: center; }
+body.day .mq-pv .mq-plines { align-content: center; }
+body.day .mq-med { background: #fffcf7; border-color: #946d44; color: #030000; }
+body.day .mq-med i { color: #5b3f1e; } body.day .mq-med b { color: #030000; }
+/* footer pill, bottom left: page number and hizb */
+body.day .mq-pv .mq-pnav, body.day .mq-pv .mq-pfoot .mq-hz:not(.nh), body.day .mq-pv .mq-pfoot .mq-jz { display: none; }
+body.day .mq-pv .mq-pfoot { font-family: system-ui, -apple-system, sans-serif; width: fit-content; margin: 4px auto 0 0; padding: 0 18px; gap: 16px; height: 32px; border: 1.5px solid #946d44; border-radius: 20px; background: #f0e4d6; box-shadow: inset 0 0 0 2px #fffcf7, inset 0 0 0 3px #d4b394; color: #030000; justify-content: flex-start; }
+body.day .mq-pv .mq-pfoot .mq-pnum { font-family: system-ui, -apple-system, sans-serif; border: 0; color: #030000; padding: 0; order: 1; font-size: 18px; background: none; }
+body.day .mq-pv .mq-pfoot .mq-hz { color: #030000; order: 2; opacity: 1; }
+.mq-themebtns { display: flex; gap: 8px; margin-top: 8px; }
+.mq-themebtns button { flex: 1; }
+.mq-themebtns button { background: rgba(255,255,255,.07); border: 1px solid rgba(212,175,90,.55); border-radius: 22px; padding: 4px 16px; }
+.mq-themebtns button.on { background: var(--gold); color: #0b3d2e; }
+body.day .mq-themebtns button { background: #f0e4d6; border-color: #c5ab92; color: #030000; }
+body.day .mq-themebtns button.on { background: #946d44; color: #fff; }
 </style>
 </head>
 <body>
@@ -372,15 +423,17 @@ var App = (function () {
         var topBanner = null;
         var l1 = lines['1'] || [];
         if (l1.length && l1[0][0] === 0 && (l1.length > 1 || state.page <= 2)) topBanner = l1[0][1];
+        var dayM = document.body.classList.contains('day'), p2b = 0; if (dayM && state.page === 2 && topBanner) { p2b = topBanner; topBanner = null; }
         var h = '<div class="mq-pv' + (state.flipDir === 1 ? ' flipF' : state.flipDir === -1 ? ' flipB' : '') + '" id="mq-fr">'; state.flipDir = 0;
         if (topBanner) h += '<div class="mq-phead"><div class="mq-pbanner top">سُورَةُ ' + SURAHS[topBanner - 1].name + info(SURAHS[topBanner - 1]) + '</div></div>';
-        else h += '<div class="mq-phead"><span class="mq-pcell">الجُزْءُ ' + JN[juz - 1] + '</span><span class="mq-pcell">سُورَةُ ' + firstSurah.name + ' · ' + ar(firstSurah.n) + '</span></div>';
-        h += '<div class="mq-plines" id="mq-plines" style="grid-template-rows:repeat(' + rows + ',1fr)">';
+        else h += '<div class="mq-phead"><span class="mq-pcell">الجُزْءُ ' + JN[juz - 1] + '</span><span class="mq-pcell">' + (dayM ? '' : 'سُورَةُ ') + firstSurah.name + (dayM ? '' : ' · ' + ar(firstSurah.n)) + '</span></div>';
+        h += '<div class="mq-plines" id="mq-plines" style="grid-template-rows:repeat(' + (rows + (p2b ? 1 : 0)) + ',' + (dayM && state.page <= 2 ? 'minmax(0,64px)' : '1fr') + ')">';
+        if (p2b) h += '<div class="mq-pline center"><div class="mq-pbanner">' + 'سُورَةُ ' + SURAHS[p2b - 1].name + info(SURAHS[p2b - 1]) + '</div></div>';
         for (var ln = 1; ln <= rows; ln++) {
             var items = lines[String(ln)] || [];
             if (!items.length) { h += '<div class="mq-pline"></div>'; continue; }
             if (items[0][0] === 0) {
-                if (ln === 1 && topBanner) {
+                if (ln === 1 && (topBanner || p2b)) {
                     h += (items[1] && items[1][0] === 1) ? '<div class="mq-pline center"><span class="mq-pbis">' + BIS + '</span></div>' : '<div class="mq-pline"></div>';
                 } else {
                     h += '<div class="mq-pline center"><div class="mq-pbanner">سُورَةُ ' + SURAHS[items[0][1] - 1].name + info(SURAHS[items[0][1] - 1]) + '</div></div>';
@@ -396,7 +449,7 @@ var App = (function () {
             h += '</div>';
         }
         h += '</div>';
-        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-hz">الحِزْبُ ' + ar(hizb) + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + ar(state.page) + '</button><span class="mq-hz">' + ar(state.page) + ' / ٦٠٤</span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
+        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-hz' + (state.page === 1 || PAGES[state.page - 2][1] !== hizb ? ' nh' : '') + '">الحِزْبُ ' + (dayM ? hizb : ar(hizb)) + '</span><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button><span class="mq-hz">' + ar(state.page) + ' / ٦٠٤</span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
                 '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
@@ -407,7 +460,7 @@ var App = (function () {
     }
 
     var GAPW = 3, FITF = 0.99;
-    var APP_VERSION = 'v27';
+    var APP_VERSION = 'v28';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -546,6 +599,7 @@ var App = (function () {
     function renderSettings() {
         var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
         var h = '<div class="mq-page"><h2 class="mq-h">الإعدادات</h2>';
+        var dayOn = document.body.classList.contains('day'); h += '<div class="mq-card"><div class="mq-small">المظهر</div><div class="mq-themebtns"><button type="button" class="' + (dayOn ? '' : 'on') + '" onclick="App.setTheme(\'night\')">ليلي</button><button type="button" class="' + (dayOn ? 'on' : '') + '" onclick="App.setTheme(\'day\')">نهاري</button></div></div>';
         h += '<div class="mq-card"><div class="mq-small">حجم الخط في عرض الصفحة</div><div class="mq-cardtext" style="font-size:18px">ثابت: ' + (pageBaseSize.v ? ar(Math.round(pageBaseSize.v * 10) / 10) : '') + ' px</div></div>';
         h += '<div class="mq-card"><div class="mq-small">الإصدار</div><div class="mq-cardtext" style="font-size:18px">' + APP_VERSION + '</div></div>';
         h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
@@ -647,6 +701,7 @@ var App = (function () {
 
     return {
         init: init, state: state,
+        setTheme: function (t) { var on = t === 'day'; document.body.classList.toggle('day', on); document.documentElement.classList.toggle('day', on); lsSet('mq-theme', on ? 'day' : 'night'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#fffcf7' : '#0b3d2e'; render(); if (state.page) setTimeout(function () { if (window.fitPageLines) window.fitPageLines(); }, 0); },
         go: go, setFilter: setFilter, setQ: setQ, openSurah: openSurah,
         backToList: function () { state.open = null; state.page = null; state.sel = null; render(); },
         tapAyah: tapAyah, closeSheet: function () { state.sel = null; render(); },
