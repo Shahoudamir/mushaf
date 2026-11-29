@@ -143,7 +143,7 @@ var App = (function () {
     function Z(t) { return String(t).replace(/\u06DF/g, '\u06E0'); }
     var JN = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون", "الثالث والعشرون", "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون"];
     function info(s) { return '<span class="mq-med mq-medl"><i>آياتها</i><b>' + ar(s.c) + '</b></span><span class="mq-med mq-medr"><i>ترتيبها</i><b>' + ar(s.n) + '</b></span>'; }
-    function gaOf(s, a) { return SURAHS[s - 1].g + a; }
+    function gaOf(s, a) { return SURAHS[s - 1].g + a - 1; }
     function parseNum(v) { return parseInt(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10) || 0; }
     function fmt(t) { if (!isFinite(t)) t = 0; var m = Math.floor(t / 60), s = Math.floor(t % 60); return ar(m + ':' + String(s).padStart(2, '0')); }
     function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
