@@ -1,4 +1,4 @@
-var CACHE = 'mushaf-v5';
+var CACHE = 'mushaf-v6';
 var SHELL = [
     './',
     'index.html',
@@ -14,7 +14,7 @@ var SHELL = [
 ];
 
 self.addEventListener('install', function (e) {
-    e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+    e.waitUntil(caches.open(CACHE).then(function (c) { return Promise.all(SHELL.map(function (u) { return fetch(new Request(u, { cache: 'reload' })).then(function (r) { if (!r.ok) throw new Error(u); return c.put(u, r); }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
