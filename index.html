@@ -113,7 +113,11 @@ body { background: #0b3d2e; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
 .mq-pnum { border: 1.5px solid var(--gold); border-radius: 20px; padding: 0 16px; font-size: 17px; }
 .mq-frame.illum { border-width: 4px; box-shadow: inset 0 0 0 5px #04150e, inset 0 0 0 7px rgba(212,175,90,.7), inset 0 0 0 9px #04150e, inset 0 0 0 10px rgba(212,175,90,.45); }
-.mq-pjump { display: flex; gap: 6px; align-items: center; }
+.mq-pjump { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.mq-pjump button, .mq-pjump input { white-space: nowrap; }
+.mq-bar { flex-wrap: wrap; gap: 6px; }
+#mq-fr { padding: 10px 7px 12px; }
+.mq-page:has(#mq-fr) { padding-left: 8px; padding-right: 8px; }
 .mq-pjump input { width: 64px; text-align: center; padding: 6px 4px; border-radius: 10px; border: 1px solid rgba(212,175,90,.5); background: rgba(255,255,255,.07); min-height: 40px; box-sizing: border-box; }
 </style>
 </head>
