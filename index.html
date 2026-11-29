@@ -90,7 +90,7 @@ body { background: #0b3d2e; }
 /* Page mode (Madinah mushaf 604-page layout) */
 .mq-phead { display: flex; justify-content: space-between; gap: 6px; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; font-size: 15px; color: var(--gold2); margin-bottom: 4px; }
 .mq-pcell { flex: 1; text-align: center; border: 1.5px solid var(--gold); border-radius: 6px; padding: 2px 4px; background: linear-gradient(180deg,#0a3a2b,#062418); box-shadow: inset 0 0 0 2px #07231a, inset 0 0 0 3px rgba(212,175,90,.5); white-space: nowrap; }
-.mq-plines { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 0.60; padding: 8px 2px 2px; }
+.mq-plines { overflow-x: auto; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 0.60; padding: 8px 2px 2px; }
 .mq-pline { display: flex; justify-content: space-between; align-items: center; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; white-space: nowrap; color: var(--cream); }
 .mq-pline.center { justify-content: center; }
 .mq-pw, .mq-pend { cursor: pointer; border-radius: 5px; padding: 0 1px; }
@@ -129,7 +129,7 @@ var App = (function () {
     var state = {
         tab: 'quran', open: null, page: null, pageMode: true, mode: null, playing: false, cur: 0, dur: 0,
         rate: 1, repeat: false, sleepAt: null, q: '', filter: 'all',
-        marks: [], last: null, lastPage: null, fontSize: 30, sel: null, audioErr: false,
+        marks: [], last: null, lastPage: null, pageFs: 0, fontSize: 30, sel: null, audioErr: false,
         integrity: '..'
     };
     var audio = document.getElementById('audio');
@@ -273,7 +273,7 @@ var App = (function () {
             var pg = ga ? PAGE_OF[ga] : null;
             goPage(pg || state.lastPage || 1);
         } else {
-            var firstGa = state.page && PAGES ? PAGES[state.page - 1][2] : 0;
+            var firstGa = state.page && PAGES && PAGES[state.page - 1] ? PAGES[state.page - 1][2] : 0;
             state.page = null;
             state.open = firstGa ? GA_SURAH[firstGa] : (state.last ? state.last.s : 1);
             window.scrollTo(0, 0); render();
@@ -333,7 +333,8 @@ var App = (function () {
         h += '<div class="mq-bar"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
             '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
             '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button>' +
-            '<button type="button" class="mq-ghost" onclick="App.setPageMode(false)">عرض السورة</button></div></div>';
+            '<button type="button" class="mq-ghost" onclick="App.setPageMode(false)">عرض السورة</button>' +
+            '<div class="mq-fs"><button type="button" aria-label="تصغير" onclick="App.setPageFs(-1)">أ-</button><button type="button" aria-label="تكبير" onclick="App.setPageFs(1)">أ+</button></div></div></div>';
         h += '<div class="mq-frame' + (state.page <= 2 ? ' illum' : '') + '" id="mq-fr">';
         h += '<div class="mq-phead"><span class="mq-pcell">الجُزْءُ ' + JN[juz - 1] + '</span><span class="mq-pcell">سُورَةُ ' + firstSurah.name + ' · ' + ar(firstSurah.n) + '</span></div>';
         h += '<div class="mq-plines" id="mq-plines">';
@@ -362,27 +363,44 @@ var App = (function () {
         return h;
     }
 
+    function pageBaseSize(avail) {
+        if (pageBaseSize.w === avail) return pageBaseSize.v;
+        var cv = fitPageLines.cv || (fitPageLines.cv = document.createElement('canvas').getContext('2d'));
+        cv.font = '100px "KFGQPC HAFS","Amiri Quran",serif';
+        var mx = 1;
+        PAGES.forEach(function (pg) {
+            var ls = pg[3];
+            Object.keys(ls).forEach(function (k) {
+                var items = ls[k]; if (!items.length || items[0][0] === 0) return;
+                var w = 0, n = 0;
+                items.forEach(function (it) {
+                    if (it[0] === 2) { w += cv.measureText(Z(it[1])).width; n++; }
+                    else if (it[0] === 3) { w += cv.measureText(ar(GA_AYAH[it[1]])).width * 1.1 + 8; n++; }
+                });
+                w += n * 7;
+                if (n > 1 && w > mx) mx = w;
+            });
+        });
+        var v = Math.max(14, Math.min(34, avail / mx * 100 * 0.97));
+        pageBaseSize.w = avail; pageBaseSize.v = v; return v;
+    }
     function fitPageLines() {
         var cont = document.getElementById('mq-plines');
         if (!cont) return;
-        var cv = fitPageLines.cv || (fitPageLines.cv = document.createElement('canvas').getContext('2d'));
         var apply = function () {
-            var avail = cont.clientWidth - 2;
-            var base = 26;
-            cv.font = base + 'px "KFGQPC HAFS","Amiri Quran",serif';
+            var avail = cont.clientWidth - 6;
+            var fs = Math.max(12, Math.min(40, pageBaseSize(avail) + state.pageFs));
+            cont.style.fontSize = fs + 'px';
             Array.prototype.forEach.call(cont.children, function (row) {
                 if (row.classList.contains('center') || !row.textContent.trim()) { return; }
                 var w = 0, kids = row.children;
-                row.style.fontSize = base + 'px';
                 for (var i = 0; i < kids.length; i++) w += kids[i].getBoundingClientRect().width + 2;
-                var ratio = avail / Math.max(w, 1);
-                if (ratio > 1.25) { row.style.justifyContent = 'center'; row.style.gap = '6px'; row.style.fontSize = '28px'; return; }
-                var fs = base * ratio * 0.985;
-                row.style.fontSize = Math.max(12, Math.min(31, fs)) + 'px';
+                if (w < avail * 0.72) { row.style.justifyContent = 'center'; row.style.gap = (fs * 0.28) + 'px'; }
             });
         };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(apply); } else { apply(); }
     }
+    function setPageFs(d) { state.pageFs = Math.max(-8, Math.min(8, state.pageFs + d)); lsSet('mushaf.pfs.v1', state.pageFs); render(); }
 
     function renderReader() {
         var s = SURAHS[state.open - 1];
@@ -538,6 +556,7 @@ var App = (function () {
         state.marks = lsGet('mushaf.bookmarks.v1', []);
         state.last = lsGet('mushaf.last.v1', null);
         state.lastPage = lsGet('mushaf.lastpage.v1', null);
+        state.pageFs = +lsGet('mushaf.pfs.v1', 0) || 0;
         state.pageMode = lsGet('mushaf.pagemode.v1', true);
         state.fontSize = lsGet('mushaf.font.v1', 30);
         Promise.all([
@@ -564,7 +583,7 @@ var App = (function () {
         playAyah: function (n, i) { startPlay({ kind: 'ayah', n: n, i: i }); },
         toggleMark: toggleMark, playSurah: playSurah, step: step, toggle: toggle,
         setRepeat: function () { state.repeat = !state.repeat; render(); },
-        setRate: setRate, setSleep: setSleep, setFont: setFont, seekTo: seekTo,
+        setRate: setRate, setSleep: setSleep, setFont: setFont, setPageFs: setPageFs, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         goPage: goPage, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, resume: resume
     };
