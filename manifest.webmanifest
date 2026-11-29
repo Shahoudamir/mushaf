@@ -1,0 +1,18 @@
+{
+    "name": "المصحف الشريف",
+    "short_name": "المصحف",
+    "description": "قراءة القرآن كاملاً بالخط العثماني، استماع بصوت الشيخ مشاري راشد العفاسي، وتنزيل السور.",
+    "lang": "ar",
+    "dir": "rtl",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0b3d2e",
+    "theme_color": "#0b3d2e",
+    "icons": [
+        { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المصحف الشريف</title>
+<meta name="description" content="قراءة القرآن كاملاً بالخط العثماني، استماع بصوت الشيخ مشاري راشد العفاسي، وتنزيل السور.">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المصحف">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face { font-family: 'Amiri Quran'; src: url('./AmiriQuran-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KFGQPC HAFS'; src: url('./UthmanicHafs_V22.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Amiri'; src: url('./Amiri-Regular.ttf') format('truetype'); font-display: swap; }
+html, body { margin: 0; min-height: 100%; }
+body { background: #0b3d2e; }
+#app { --g1:#0b3d2e; --g2:#0f5a43; --gold:#d4af5a; --gold2:#f1d98f; --cream:#fbf3dc; min-height: 100vh; background: linear-gradient(180deg,#0b3d2e,#08291f); color: var(--cream); font-family: 'Amiri', 'Noto Naskh Arabic', serif; font-size: 18px; line-height: 1.7; padding-bottom: calc(40px + env(safe-area-inset-bottom)); box-sizing: border-box; max-width: 640px; margin: 0 auto; }
+#app button, #app input, #app a { font-family: inherit; font-size: inherit; color: inherit; }
+#app button { cursor: pointer; min-height: 44px; }
+.mq-head { padding: calc(18px + env(safe-area-inset-top)) 16px 6px; text-align: center; }
+.mq-title { font-size: 30px; color: var(--gold2); letter-spacing: 0; }
+.mq-tabs { display: flex; gap: 4px; padding: 6px 8px; border-bottom: 1px solid rgba(212,175,90,.35); position: sticky; top: 0; background: #0a3427; z-index: 5; }
+.mq-tabs button { flex: 1; background: none; border: 0; border-radius: 10px; font-size: 14px; display: flex; flex-direction: column; align-items: center; padding: 4px 0; color: #cfe0d6; line-height: 1.3; }
+.mq-tabs button.on { color: var(--gold2); background: rgba(212,175,90,.15); }
+.mq-page { padding: 14px 14px 20px; }
+.mq-center { text-align: center; }
+.mq-search { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(212,175,90,.5); background: rgba(255,255,255,.07); min-height: 44px; }
+.mq-search::placeholder { color: #9fbbad; }
+.mq-chips { display: flex; gap: 8px; margin: 10px 0; }
+.mq-chips button, .mq-tools button, .mq-btn, .mq-sheet-b button, .mq-navrow button, .mq-ghost, .mq-fs button { background: rgba(255,255,255,.07); border: 1px solid rgba(212,175,90,.55); border-radius: 22px; padding: 4px 16px; }
+.mq-chips button.on, .mq-tools button.on, .mq-picker button.on { background: var(--gold); color: #0b3d2e; }
+.mq-btn { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; text-decoration: none; background: var(--gold); color: #0b3d2e; }
+.mq-resume { width: 100%; text-align: right; display: flex; flex-direction: column; background: linear-gradient(135deg,#136b50,#0f5a43); border: 1px solid var(--gold); border-radius: 16px; padding: 10px 16px; margin-bottom: 10px; }
+.mq-small { font-size: 14px; color: #c8d9cf; }
+.mq-list { list-style: none; margin: 0; padding: 0; }
+.mq-item { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; border-bottom: 1px solid rgba(212,175,90,.2); padding: 8px 4px; text-align: right; }
+.mq-dia { width: 38px; height: 38px; flex: none; position: relative; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: var(--gold2); }
+.mq-dia::before { content: ''; position: absolute; inset: 5px; border: 1.5px solid var(--gold); transform: rotate(45deg); border-radius: 3px; }
+.mq-dia span { position: relative; }
+.mq-iname { flex: 1; display: flex; flex-direction: column; line-height: 1.4; }
+.mq-iname b { font-size: 22px; font-weight: 400; color: var(--cream); }
+.mq-en { font-family: system-ui, sans-serif; font-size: 12px; color: #9fbbad; direction: ltr; }
+.mq-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.mq-fs { display: flex; gap: 6px; }
+.mq-frame { border: 3px double var(--gold); border-radius: 14px; padding: 12px 12px 16px; background: #07231a; box-shadow: inset 0 0 0 4px #04150e, inset 0 0 0 5px rgba(212,175,90,.5); }
+.mq-juz { display: flex; justify-content: space-between; font-size: 14px; color: #c8d9cf; border-bottom: 1px solid rgba(212,175,90,.3); padding-bottom: 4px; }
+.mq-banner { position: relative; margin: 14px auto 6px; text-align: center; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; font-size: 34px; color: var(--gold2); border: 2px solid var(--gold); border-radius: 8px; padding: 4px 40px; background: linear-gradient(180deg,#0a3a2b,#062418); box-shadow: inset 0 0 0 3px #07231a, inset 0 0 0 4px rgba(212,175,90,.6); }
+.mq-banner::before, .mq-banner::after { content: ''; position: absolute; top: 50%; width: 13px; height: 13px; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); border-radius: 2px; background: #062418; }
+.mq-banner::before { right: 12px; }
+.mq-banner::after { left: 12px; }
+.mq-bis { text-align: center; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; font-size: 28px; margin: 8px 0; color: var(--cream); }
+.mq-text { font-family: 'KFGQPC HAFS', 'Amiri Quran', 'Amiri', serif; line-height: 2.4; text-align: center; color: var(--cream); margin-top: 8px; }
+.mq-ay { border-radius: 6px; cursor: pointer; }
+.mq-ay.on { background: rgba(212,175,90,.35); }
+.mq-ay.bm { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-style: dotted; }
+.mq-end { color: var(--gold); font-size: .8em; white-space: nowrap; }
+.mq-sheet { position: sticky; bottom: 8px; margin-top: 12px; background: #06241b; border: 1px solid var(--gold); border-radius: 16px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.mq-sheet-t { color: var(--gold2); text-align: center; }
+.mq-sheet-b { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.mq-navrow { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.mq-navrow button:disabled { opacity: .35; }
+.mq-disc { width: 190px; height: 190px; margin: 18px auto 10px; border-radius: 50%; border: 6px solid var(--gold); box-shadow: 0 0 0 6px #0b3d2e, 0 0 0 8px var(--gold), 0 8px 24px rgba(0,0,0,.5); background: radial-gradient(circle,#136b50,#0b3d2e); display: flex; align-items: center; justify-content: center; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; font-size: 34px; color: var(--gold2); padding: 10px; box-sizing: border-box; }
+.mq-reciter { color: var(--gold2); font-size: 20px; margin-bottom: 4px; }
+.mq-range { width: 100%; accent-color: #d4af5a; margin: 8px 0 0; min-height: 28px; }
+.mq-times { display: flex; justify-content: space-between; font-size: 14px; color: #c8d9cf; }
+.mq-ctrl { display: flex; justify-content: center; align-items: center; gap: 26px; margin: 8px 0; }
+.mq-ctrl button { background: none; border: 0; font-size: 26px; min-width: 44px; }
+.mq-ctrl .mq-play { width: 68px; height: 68px; border-radius: 50%; background: var(--gold); color: #0b3d2e; font-size: 26px; }
+.mq-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.mq-picker { margin-top: 18px; border-top: 1px solid rgba(212,175,90,.3); padding-top: 10px; }
+.mq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; max-height: 360px; overflow: auto; }
+.mq-grid button { background: rgba(255,255,255,.06); border: 1px solid rgba(212,175,90,.3); border-radius: 10px; padding: 2px 8px; text-align: right; font-size: 16px; }
+.mq-h { font-weight: 400; color: var(--gold2); margin: 4px 0 10px; font-size: 26px; }
+.mq-card { background: rgba(255,255,255,.06); border: 1px solid rgba(212,175,90,.45); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+.mq-cardtext { font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; font-size: 26px; line-height: 2.1; margin: 6px 0; }
+.mq-note { color: #b5cbbf; font-size: 15px; }
+.mq-ul { margin: 6px 0 0; padding-right: 20px; font-size: 16px; }
+.mq-mini { position: sticky; top: 56px; z-index: 4; display: flex; align-items: center; gap: 10px; background: var(--gold); color: #0b3d2e; padding: 2px 12px; }
+.mq-mini button { background: none; border: 0; color: #0b3d2e; font-size: 20px; min-width: 44px; }
+.mq-mini span { flex: 1; cursor: pointer; }
+.mq-empty p { color: #c8d9cf; }
+.mq-err { background: rgba(200,60,60,.18); border: 1px solid #d46a6a; border-radius: 12px; padding: 8px 12px; color: #f3c8c8; font-size: 15px; margin: 8px 0; }
+.mq-loading { text-align: center; padding: 60px 20px; color: var(--gold2); font-size: 22px; }
+</style>
+</head>
+<body>
+<div id="app"><div class="mq-loading">المصحف الشريف…</div></div>
+<audio id="audio" preload="none"></audio>
+<script>
+var App = (function () {
+    var SURAHS = null, BIS = '';
+    var RECITER = 'الشيخ مشاري راشد العفاسي';
+    var EXPECTED_HASH = '7324605212be6c9a4fe5370aaa1d458556656266289e1ce2f1bd7c4767007f79';
+    var state = {
+        tab: 'quran', open: null, mode: null, playing: false, cur: 0, dur: 0,
+        rate: 1, repeat: false, sleepAt: null, q: '', filter: 'all',
+        marks: [], last: null, fontSize: 30, sel: null, audioErr: false,
+        integrity: '..'
+    };
+    var audio = document.getElementById('audio');
+    var root = document.getElementById('app');
+    var sleepTimer = null;
+
+    function pad(n) { return String(n).padStart(3, '0'); }
+    function surahUrl(n) { return 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/' + pad(n) + '.mp3'; }
+    function ayahUrl(g) { return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + g + '.mp3'; }
+    function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+    function norm(s) { return s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
+    function fmt(t) { if (!isFinite(t)) t = 0; var m = Math.floor(t / 60), s = Math.floor(t % 60); return ar(m + ':' + String(s).padStart(2, '0')); }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function modeUrl(m) { return m.kind === 'surah' ? surahUrl(m.n) : ayahUrl(SURAHS[m.n - 1].g + m.i); }
+    function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    // Start playback synchronously inside the tap handler: phones (esp. iPhone/Safari)
+    // block play() calls that happen after the tap, which is why audio failed on mobile.
+    function startPlay(m) {
+        var url = modeUrl(m);
+        if (audio.dataset.cur !== url) { audio.src = url; audio.dataset.cur = url; }
+        audio.playbackRate = state.rate;
+        audio.play().then(function () { state.playing = true; state.audioErr = false; render(); })
+            .catch(function () { state.playing = false; state.audioErr = true; render(); });
+        state.mode = m;
+        render();
+    }
+    function toggle() {
+        if (!state.mode) return;
+        if (audio.paused) {
+            audio.play().then(function () { state.audioErr = false; render(); })
+                .catch(function () { state.audioErr = true; render(); });
+        } else audio.pause();
+    }
+    function playSurah(n) { startPlay({ kind: 'surah', n: n }); state.tab = 'listen'; render(); }
+    function step(d) {
+        if (!state.mode) return;
+        var n = Math.min(114, Math.max(1, state.mode.n + d));
+        startPlay({ kind: 'surah', n: n });
+    }
+
+    audio.addEventListener('play', function () { state.playing = true; render(); });
+    audio.addEventListener('pause', function () { state.playing = false; render(); });
+    audio.addEventListener('timeupdate', function () {
+        state.cur = audio.currentTime;
+        var r = document.getElementById('mq-seek'), t1 = document.getElementById('mq-tcur'), mm = document.getElementById('mq-mini');
+        if (r && document.activeElement !== r) r.value = Math.min(state.cur, state.dur || 1);
+        if (t1) t1.textContent = fmt(state.cur);
+        var pb = document.getElementById('mq-playbtn');
+        if (pb) pb.textContent = state.playing ? '❚❚' : '▶';
+        var mb = document.getElementById('mq-minibtn');
+        if (mb) mb.textContent = state.playing ? '❚❚' : '▶';
+    });
+    audio.addEventListener('loadedmetadata', function () {
+        state.dur = audio.duration;
+        var r = document.getElementById('mq-seek'), t2 = document.getElementById('mq-tdur');
+        if (r) r.max = state.dur || 1;
+        if (t2) t2.textContent = fmt(state.dur);
+    });
+    audio.addEventListener('ended', function () {
+        var mode = state.mode; if (!mode) return;
+        var s = SURAHS[mode.n - 1];
+        if (mode.kind === 'ayah') {
+            if (mode.i + 1 < s.c) { state.mode = { kind: 'ayah', n: mode.n, i: mode.i + 1 }; effectPlay(); }
+            else if (state.repeat) { state.mode = { kind: 'ayah', n: mode.n, i: 0 }; effectPlay(); }
+            else { state.playing = false; render(); }
+        } else if (state.repeat) { audio.currentTime = 0; audio.play(); }
+        else if (mode.n < 114) { state.mode = { kind: 'surah', n: mode.n + 1 }; effectPlay(); }
+        else { state.playing = false; render(); }
+    });
+    audio.addEventListener('error', function () { state.playing = false; state.audioErr = true; render(); });
+
+    // Auto-advance path: the element is already unlocked by the first tap, so this is allowed on iOS.
+    function effectPlay() {
+        if (!state.mode) return;
+        var url = modeUrl(state.mode);
+        if (audio.dataset.cur !== url) {
+            audio.src = url; audio.dataset.cur = url;
+            audio.playbackRate = state.rate;
+            audio.play().then(function () { state.playing = true; state.audioErr = false; render(); })
+                .catch(function () { state.playing = false; state.audioErr = true; render(); });
+        }
+        render();
+    }
+
+    function setSleep(min) {
+        if (state.sleepAt) { state.sleepAt = null; if (sleepTimer) clearTimeout(sleepTimer); }
+        else {
+            state.sleepAt = Date.now() + min * 60000;
+            sleepTimer = setTimeout(function () { audio.pause(); state.sleepAt = null; render(); }, min * 60000);
+        }
+        render();
+    }
+    function isMarked(s, a) { return state.marks.some(function (m) { return m.s === s && m.a === a; }); }
+    function toggleMark(s, a) {
+        state.marks = isMarked(s, a)
+            ? state.marks.filter(function (m) { return !(m.s === s && m.a === a); })
+            : state.marks.concat([{ s: s, a: a }]);
+        lsSet('mushaf.bookmarks.v1', state.marks);
+        render();
+    }
+    function openSurah(n) { state.open = n; state.sel = null; window.scrollTo(0, 0); render(); }
+    function tapAyah(i) {
+        state.sel = (state.sel === i) ? null : i;
+        state.last = { s: state.open, a: i + 1 };
+        lsSet('mushaf.last.v1', state.last);
+        render();
+    }
+    function go(t) { state.tab = t; state.sel = null; window.scrollTo(0, 0); render(); }
+    function setFilter(f) { state.filter = f; render(); }
+    function setQ(v) { state.q = v; render(); }
+    function setFont(f) { state.fontSize = Math.min(48, Math.max(22, f)); lsSet('mushaf.font.v1', state.fontSize); render(); }
+    function setRate() { state.rate = state.rate === 1 ? 1.25 : state.rate === 1.25 ? 1.5 : state.rate === 1.5 ? 0.75 : 1; audio.playbackRate = state.rate; render(); }
+    function seekTo(v) { audio.currentTime = +v; state.cur = +v; }
+
+    function diamond(n) { return '<span class="mq-dia"><span>' + ar(n) + '</span></span>'; }
+    function errNote() { return state.audioErr ? '<div class="mq-err">تعذّر تشغيل الصوت. تحقّق من الاتصال بالإنترنت ثم اضغط تشغيل مرة أخرى.</div>' : ''; }
+
+    function renderIndex() {
+        var k = norm(state.q.trim()).toLowerCase();
+        var list = SURAHS.filter(function (s) {
+            return (state.filter === 'all' || s.t === state.filter) &&
+                (!k || norm(s.name).indexOf(k) >= 0 || s.en.toLowerCase().indexOf(k) >= 0 || String(s.n) === k);
+        });
+        var h = '<div class="mq-page">';
+        h += '<input class="mq-search" placeholder="ابحث عن سورة" value="' + esc(state.q) + '" aria-label="ابحث عن سورة" oninput="App.setQ(this.value)">';
+        h += '<div class="mq-chips">' + [['all', 'الكل'], ['م', 'مكية'], ['د', 'مدنية']].map(function (c) {
+            return '<button type="button" class="' + (state.filter === c[0] ? 'on' : '') + '" onclick="App.setFilter(\'' + c[0] + '\')">' + c[1] + '</button>';
+        }).join('') + '</div>';
+        if (state.last && !state.q) {
+            var ls = SURAHS[state.last.s - 1];
+            h += '<button type="button" class="mq-resume" onclick="App.openSurah(' + ls.n + ')"><span class="mq-small">متابعة القراءة</span><b>سورة ' + ls.name + '</b><span class="mq-small">آية ' + ar(state.last.a) + '</span></button>';
+        }
+        h += '<ul class="mq-list">' + list.map(function (s) {
+            return '<li><button type="button" class="mq-item" onclick="App.openSurah(' + s.n + ')">' + diamond(s.n) +
+                '<span class="mq-iname"><b>' + s.name + '</b><span class="mq-small">' + (s.t === 'م' ? 'مكية' : 'مدنية') + ' · ' + ar(s.c) + ' آية</span></span>' +
+                '<span class="mq-en">' + s.en + '</span></button></li>';
+        }).join('') + (list.length === 0 ? '<li class="mq-note">لا توجد نتائج</li>' : '') + '</ul></div>';
+        return h;
+    }
+
+    function renderReader() {
+        var s = SURAHS[state.open - 1];
+        var h = '<div class="mq-page">';
+        h += '<div class="mq-bar"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
+            '<div class="mq-fs"><button type="button" aria-label="تصغير" onclick="App.setFont(App.state.fontSize-2)">أ-</button>' +
+            '<button type="button" aria-label="تكبير" onclick="App.setFont(App.state.fontSize+2)">أ+</button></div></div>';
+        h += '<div class="mq-frame"><div class="mq-juz"><span>الجزء ' + ar(s.j) + '</span><span>' + ar(s.c) + ' آية · ' + (s.t === 'م' ? 'مكية' : 'مدنية') + '</span></div>';
+        h += '<div class="mq-banner">سُورَةُ ' + s.name + '</div>';
+        if (s.n !== 1 && s.n !== 9) h += '<div class="mq-bis">' + BIS + '</div>';
+        h += '<div class="mq-text" style="font-size:' + state.fontSize + 'px">' + s.a.map(function (t, i) {
+            var active = state.mode && state.mode.kind === 'ayah' && state.mode.n === s.n && state.mode.i === i;
+            var cls = 'mq-ay' + (active ? ' on' : '') + (isMarked(s.n, i + 1) ? ' bm' : '');
+            return '<span role="button" tabindex="0" class="' + cls + '" onclick="App.tapAyah(' + i + ')">' + t + ' <span class="mq-end">' + ar(i + 1) + '</span></span> ';
+        }).join('') + '</div></div>';
+        if (state.sel !== null) {
+            h += '<div class="mq-sheet"><div class="mq-sheet-t">' + s.name + ' · آية ' + ar(state.sel + 1) + '</div><div class="mq-sheet-b">' +
+                '<button type="button" onclick="App.playAyah(' + s.n + ',' + state.sel + ')">▶ استماع</button>' +
+                '<button type="button" onclick="App.toggleMark(' + s.n + ',' + (state.sel + 1) + ')">' + (isMarked(s.n, state.sel + 1) ? '★ إزالة' : '☆ حفظ') + '</button>' +
+                '<button type="button" onclick="App.closeSheet()">إغلاق</button></div>' + errNote() + '</div>';
+        }
+        h += '<div class="mq-navrow">' +
+            '<button type="button" ' + (s.n === 1 ? 'disabled' : '') + ' onclick="App.openSurah(' + (s.n - 1) + ')">‹ السورة السابقة</button>' +
+            '<button type="button" ' + (s.n === 114 ? 'disabled' : '') + ' onclick="App.openSurah(' + (s.n + 1) + ')">السورة التالية ›</button></div>';
+        h += '</div>';
+        return h;
+    }
+
+    function renderListen() {
+        var nowS = state.mode ? SURAHS[state.mode.n - 1] : null;
+        var h = '<div class="mq-page mq-center">';
+        if (!nowS) {
+            h += '<div class="mq-empty"><div class="mq-disc"><span>♪</span></div><p>اختر سورة للاستماع</p></div>';
+        } else {
+            h += '<div class="mq-disc"><span>' + nowS.name + '</span></div>';
+            h += '<div class="mq-reciter">' + RECITER + '</div>';
+            if (state.mode.kind === 'ayah') h += '<div class="mq-small">آية ' + ar(state.mode.i + 1) + ' من ' + ar(nowS.c) + '</div>';
+            h += '<input type="range" id="mq-seek" class="mq-range" min="0" max="' + (state.dur || 1) + '" step="0.1" value="' + Math.min(state.cur, state.dur || 1) + '" aria-label="التقدم" oninput="App.seekTo(this.value)">';
+            h += '<div class="mq-times"><span id="mq-tcur">' + fmt(state.cur) + '</span><span id="mq-tdur">' + fmt(state.dur) + '</span></div>';
+            h += errNote();
+            h += '<div class="mq-ctrl">' +
+                '<button type="button" aria-label="السورة التالية" onclick="App.step(1)">⏭</button>' +
+                '<button type="button" class="mq-play" id="mq-playbtn" aria-label="' + (state.playing ? 'إيقاف' : 'تشغيل') + '" onclick="App.toggle()">' + (state.playing ? '❚❚' : '▶') + '</button>' +
+                '<button type="button" aria-label="السورة السابقة" onclick="App.step(-1)">⏮</button></div>';
+            h += '<div class="mq-tools">' +
+                '<button type="button" class="' + (state.repeat ? 'on' : '') + '" onclick="App.setRepeat()">↻ تكرار</button>' +
+                '<button type="button" onclick="App.setRate()">السرعة ' + ar(state.rate) + '×</button>' +
+                '<button type="button" class="' + (state.sleepAt ? 'on' : '') + '" onclick="App.setSleep(30)">' + (state.sleepAt ? '☾ ٣٠ د (إلغاء)' : '☾ مؤقت ٣٠ د') + '</button></div>';
+            h += '<div class="mq-tools">' +
+                '<a class="mq-btn" href="' + surahUrl(nowS.n) + '" target="_blank" rel="noopener noreferrer" download>⬇ تنزيل السورة</a>' +
+                '<button type="button" onclick="App.openSurahTab(' + nowS.n + ')">قراءة</button></div>';
+        }
+        h += '<div class="mq-picker"><div class="mq-small">اختر سورة</div><div class="mq-grid">' + SURAHS.map(function (s) {
+            return '<button type="button" class="' + (state.mode && state.mode.n === s.n ? 'on' : '') + '" onclick="App.playSurah(' + s.n + ')">' + ar(s.n) + '. ' + s.name + '</button>';
+        }).join('') + '</div></div></div>';
+        return h;
+    }
+
+    function renderSaved() {
+        var h = '<div class="mq-page"><h2 class="mq-h">المحفوظات</h2>';
+        if (state.marks.length === 0) h += '<p class="mq-note">لا توجد آيات محفوظة. اضغط على أي آية أثناء القراءة ثم «حفظ».</p>';
+        h += state.marks.map(function (m) {
+            var s = SURAHS[m.s - 1];
+            return '<div class="mq-card"><div class="mq-small">' + s.name + ' · آية ' + ar(m.a) + '</div>' +
+                '<div class="mq-cardtext">' + s.a[m.a - 1] + ' <span class="mq-end">' + ar(m.a) + '</span></div><div class="mq-sheet-b">' +
+                '<button type="button" onclick="App.playAyah(' + m.s + ',' + (m.a - 1) + ')">▶ استماع</button>' +
+                '<button type="button" onclick="App.openSurahTab(' + m.s + ')">قراءة</button>' +
+                '<button type="button" onclick="App.toggleMark(' + m.s + ',' + m.a + ')">إزالة</button></div></div>';
+        }).join('');
+        h += '<p class="mq-note">تُحفظ الآيات على هذا الجهاز فقط ولا تُرسل إلى أي مكان.</p>';
+        h += errNote() + '</div>';
+        return h;
+    }
+
+    function renderSettings() {
+        var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
+        var h = '<div class="mq-page"><h2 class="mq-h">الإعدادات</h2>';
+        h += '<div class="mq-card"><div class="mq-small">حجم الخط</div>' +
+            '<input type="range" class="mq-range" min="22" max="48" value="' + state.fontSize + '" aria-label="حجم الخط" oninput="App.setFont(+this.value)">' +
+            '<div class="mq-cardtext" style="font-size:' + state.fontSize + 'px">ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ</div></div>';
+        h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
+            '<li>لا يجمع التطبيق أي بيانات ولا يطلب تسجيل دخول.</li>' +
+            '<li>المحفوظات لا تُرسل إلى أي مكان وتبقى على جهازك.</li>' +
+            '<li>لا توجد مفاتيح أو كلمات مرور داخل التطبيق.</li>' +
+            '<li>النص القرآني مضمَّن داخل التطبيق ويعمل دون إنترنت بعد أول تحميل.</li>' +
+            '<li>فحص سلامة النص: ' + integ + '</li></ul></div>';
+        h += '<div class="mq-card"><div class="mq-small">المصادر</div>' +
+            '<p class="mq-note">النص: نسخة العثماني من AlQuran Cloud / Tanzil. الصوت: الشيخ مشاري العفاسي عبر mp3quran.net وIslamic Network. خط المصحف: KFGQPC HAFS Uthmanic Script من مجمع الملك فهد لطباعة المصحف الشريف، يُستخدم كما هو دون تعديل وفق رخصته المجانية. خط الواجهة: Amiri (رخصة الخط المفتوح OFL).</p></div>';
+        h += '</div>';
+        return h;
+    }
+
+    function render() {
+        if (!SURAHS) return;
+        var tabs = [['quran', 'المصحف', '📖'], ['listen', 'الاستماع', '🎧'], ['saved', 'المحفوظات', '🔖'], ['settings', 'الإعدادات', '⚙']];
+        var h = '<header class="mq-head"><div class="mq-title">المصحف الشريف</div></header>';
+        h += '<nav class="mq-tabs">' + tabs.map(function (t) {
+            return '<button type="button" class="' + (state.tab === t[0] ? 'on' : '') + '" onclick="App.go(\'' + t[0] + '\')"><span>' + t[2] + '</span>' + t[1] + '</button>';
+        }).join('') + '</nav>';
+        if (state.mode && state.tab !== 'listen') {
+            var nowS = SURAHS[state.mode.n - 1];
+            h += '<div class="mq-mini" id="mq-mini"><button type="button" id="mq-minibtn" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' +
+                '<span onclick="App.go(\'listen\')">' + nowS.name + (state.mode.kind === 'ayah' ? ' · آية ' + ar(state.mode.i + 1) : '') + '</span></div>';
+        }
+        if (state.tab === 'quran') h += state.open ? renderReader() : renderIndex();
+        else if (state.tab === 'listen') h += renderListen();
+        else if (state.tab === 'saved') h += renderSaved();
+        else h += renderSettings();
+        root.innerHTML = h;
+        var inp = root.querySelector('.mq-search');
+        if (inp && state.q) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+
+    function checkIntegrity() {
+        try {
+            if (!crypto || !crypto.subtle) { state.integrity = 'na'; render(); return; }
+            var buf = new TextEncoder().encode(SURAHS.map(function (s) { return s.a.join('|'); }).join('\n'));
+            crypto.subtle.digest('SHA-256', buf).then(function (h) {
+                var hex = Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+                state.integrity = hex === EXPECTED_HASH ? 'ok' : 'bad';
+                render();
+            }).catch(function () { state.integrity = 'na'; render(); });
+        } catch (e) { state.integrity = 'na'; render(); }
+    }
+
+    function init() {
+        state.marks = lsGet('mushaf.bookmarks.v1', []);
+        state.last = lsGet('mushaf.last.v1', null);
+        state.fontSize = lsGet('mushaf.font.v1', 30);
+        fetch('quran.json').then(function (r) { return r.json(); }).then(function (data) {
+            SURAHS = data.s; BIS = data.bis;
+            render();
+            checkIntegrity();
+        }).catch(function () {
+            root.innerHTML = '<div class="mq-loading">تعذّر تحميل النص. تحقّق من الاتصال بالإنترنت ثم حدّث الصفحة.</div>';
+        });
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            navigator.serviceWorker.register('sw.js').catch(function () {});
+        }
+    }
+
+    return {
+        init: init, state: state,
+        go: go, setFilter: setFilter, setQ: setQ, openSurah: openSurah,
+        backToList: function () { state.open = null; state.sel = null; render(); },
+        tapAyah: tapAyah, closeSheet: function () { state.sel = null; render(); },
+        playAyah: function (n, i) { startPlay({ kind: 'ayah', n: n, i: i }); },
+        toggleMark: toggleMark, playSurah: playSurah, step: step, toggle: toggle,
+        setRepeat: function () { state.repeat = !state.repeat; render(); },
+        setRate: setRate, setSleep: setSleep, setFont: setFont, seekTo: seekTo,
+        openSurahTab: function (n) { state.open = n; state.sel = null; state.tab = 'quran'; window.scrollTo(0, 0); render(); }
+    };
+})();
+App.init();
+</script>
+</body>
+</html>
