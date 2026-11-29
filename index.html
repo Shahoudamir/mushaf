@@ -358,7 +358,9 @@ var App = (function () {
                 if (row.classList.contains('center') || !row.textContent.trim()) { return; }
                 var w = 0, kids = row.children;
                 for (var i = 0; i < kids.length; i++) w += cv.measureText(kids[i].textContent).width + 2;
-                var fs = base * (avail / Math.max(w, 1));
+                var ratio = avail / Math.max(w, 1);
+                if (ratio > 1.25) { row.style.justifyContent = 'center'; row.style.gap = '6px'; row.style.fontSize = '28px'; return; }
+                var fs = base * ratio * 0.985;
                 row.style.fontSize = Math.max(12, Math.min(31, fs)) + 'px';
             });
         };
