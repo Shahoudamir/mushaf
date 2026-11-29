@@ -106,6 +106,7 @@ body { background: #0b3d2e; }
 .mq-banner .mq-medl { left: 10px; } .mq-banner .mq-medr { right: 10px; }
 .mq-banner { min-height: 48px; display: flex; align-items: center; justify-content: center; }
 .mq-pbanner { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.mq-dua { padding: 6px 4px 12px; font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; color: var(--cream); } .mq-dua p { font-size: 20px; line-height: 2.1; text-align: center; margin: 14px 0; }
 .mq-pbanner::before, .mq-pbanner::after { display:none; content: ''; position: absolute; top: 50%; width: 10px; height: 10px; border: 2px solid var(--gold); transform: translateY(-50%) rotate(45deg); border-radius: 2px; background: #062418; }
 .mq-pbanner::before { right: 9px; }
 .mq-pbanner::after { left: 9px; }
@@ -142,6 +143,8 @@ var App = (function () {
     function norm(s) { return s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
     function Z(t) { return String(t).replace(/\u06DF/g, '\u06E0'); }
     var JN = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر", "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون", "الثالث والعشرون", "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون", "الثامن والعشرون", "التاسع والعشرون", "الثلاثون"];
+    var DUA = ["اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ وَاجْعَلْهُ لِي إِمَاماً وَنُوراً وَهُدًى وَرَحْمَةً.", "اللَّهُمَّ ذَكِّرْنِي مِنْهُ مَا نَسِيتُ، وَعَلِّمْنِي مِنْهُ مَا جَهِلْتُ، وَارْزُقْنِي تِلَاوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ، وَاجْعَلْهُ لِي حُجَّةً يَا رَبَّ الْعَالَمِينَ.", "اللَّهُمَّ أَصْلِحْ لِي دِينِي الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ.", "اللَّهُمَّ اجْعَلْ خَيْرَ عُمْرِي آخِرَهُ، وَخَيْرَ عَمَلِي خَوَاتِمَهُ، وَخَيْرَ أَيَّامِي يَوْمَ أَلْقَاكَ فِيهِ.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِيشَةً هَنِيَّةً، وَمِيتَةً سَوِيَّةً، وَمَرَدّاً غَيْرَ مُخْزٍ وَلَا فَاضِحٍ.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَسْأَلَةِ، وَخَيْرَ الدُّعَاءِ، وَخَيْرَ النَّجَاحِ، وَخَيْرَ الْعِلْمِ، وَخَيْرَ الْعَمَلِ، وَخَيْرَ الثَّوَابِ، وَخَيْرَ الْحَيَاةِ، وَخَيْرَ الْمَمَاتِ، وَثَبِّتْنِي، وَثَقِّلْ مَوَازِينِي، وَحَقِّقْ إِيمَانِي، وَارْفَعْ دَرَجَتِي، وَتَقَبَّلْ صَلَاتِي، وَاغْفِرْ خَطِيئَاتِي، وَأَسْأَلُكَ الْعُلَا مِنَ الْجَنَّةِ.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ، وَعَزَائِمَ مَغْفِرَتِكَ، وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ، وَالْغَنِيمَةَ مِنْ كُلِّ بِرٍّ، وَالْفَوْزَ بِالْجَنَّةِ، وَالنَّجَاةَ مِنَ النَّارِ.", "اللَّهُمَّ أَحْسِنْ عَاقِبَتَنَا فِي الْأُمُورِ كُلِّهَا، وَأَجِرْنَا مِنْ خِزْيِ الدُّنْيَا وَعَذَابِ الْآخِرَةِ.", "اللَّهُمَّ اقْسِمْ لَنَا مِنْ خَشْيَتِكَ مَا تَحُولُ بِهِ بَيْنَنَا وَبَيْنَ مَعْصِيَتِكَ، وَمِنْ طَاعَتِكَ مَا تُبَلِّغُنَا بِهِ جَنَّتَكَ، وَمِنَ الْيَقِينِ مَا تُهَوِّنُ بِهِ عَلَيْنَا مَصَائِبَ الدُّنْيَا، وَمَتِّعْنَا بِأَسْمَاعِنَا وَأَبْصَارِنَا وَقُوَّتِنَا مَا أَحْيَيْتَنَا، وَاجْعَلْهُ الْوَارِثَ مِنَّا، وَاجْعَلْ ثَأْرَنَا عَلَى مَنْ ظَلَمَنَا، وَانْصُرْنَا عَلَى مَنْ عَادَانَا، وَلَا تَجْعَلْ مُصِيبَتَنَا فِي دِينِنَا، وَلَا تَجْعَلِ الدُّنْيَا أَكْبَرَ هَمِّنَا وَلَا مَبْلَغَ عِلْمِنَا، وَلَا تُسَلِّطْ عَلَيْنَا مَنْ لَا يَرْحَمُنَا.", "اللَّهُمَّ لَا تَدَعْ لَنَا ذَنْباً إِلَّا غَفَرْتَهُ، وَلَا هَمّاً إِلَّا فَرَّجْتَهُ، وَلَا دَيْناً إِلَّا قَضَيْتَهُ، وَلَا حَاجَةً مِنْ حَوَائِجِ الدُّنْيَا وَالْآخِرَةِ إِلَّا قَضَيْتَهَا، يَا أَرْحَمَ الرَّاحِمِينَ.", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ. وَصَلَّى اللهُ عَلَى سَيِّدِنَا وَنَبِيِّنَا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ الْأَخْيَارِ، وَسَلَّمَ تَسْلِيماً كَثِيراً."];
+    function duaBlock() { return '<div class="mq-dua"><div class="mq-banner" style="font-size:26px">دُعَاءُ خَتْمِ الْقُرْآنِ الْكَرِيمِ</div>' + DUA.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div>'; }
     function info(s) { return '<span class="mq-med mq-medl"><i>آياتها</i><b>' + ar(s.c) + '</b></span><span class="mq-med mq-medr"><i>ترتيبها</i><b>' + ar(s.n) + '</b></span>'; }
     function gaOf(s, a) { return SURAHS[s - 1].g + a - 1; }
     function parseNum(v) { return parseInt(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10) || 0; }
@@ -253,9 +256,9 @@ var App = (function () {
         if (pg && pg !== state.page) { state.page = pg; lsSet('mushaf.lastpage.v1', pg); }
     }
     function goPage(n) {
-        n = Math.min(604, Math.max(1, n));
+        n = Math.min(605, Math.max(1, n));
         state.page = n; state.open = null; state.sel = null;
-        state.lastPage = n; lsSet('mushaf.lastpage.v1', n);
+        if (n <= 604) { state.lastPage = n; lsSet('mushaf.lastpage.v1', n); }
         window.scrollTo(0, 0); render();
     }
     function jumpPage() {
@@ -321,6 +324,7 @@ var App = (function () {
     }
 
     function renderPageView() {
+        if (state.page === 605) return '<div class="mq-page"><div class="mq-frame">' + duaBlock() + '</div><div class="mq-navrow"><button type="button" onclick="App.goPage(604)">‹ الصفحة السابقة</button><button type="button" disabled>الصفحة التالية ›</button></div></div>';
         var pg = PAGES[state.page - 1];
         var juz = pg[0], hizb = pg[1], firstGa = pg[2], lines = pg[3];
         var firstSurah = SURAHS[GA_SURAH[firstGa] - 1];
@@ -353,7 +357,7 @@ var App = (function () {
         h += '</div>';
         h += '<div class="mq-navrow">' +
             '<button type="button" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')">‹ الصفحة السابقة</button>' +
-            '<button type="button" ' + (state.page === 604 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page + 1) + ')">الصفحة التالية ›</button></div>';
+            '<button type="button" ' + '' + ' onclick="App.goPage(' + (state.page + 1) + ')">الصفحة التالية ›</button></div>';
         h += errNote() + '</div>';
         return h;
     }
@@ -394,7 +398,7 @@ var App = (function () {
             var active = state.mode && state.mode.kind === 'ayah' && state.mode.n === s.n && state.mode.i === i;
             var cls = 'mq-ay' + (active ? ' on' : '') + (isMarked(s.n, i + 1) ? ' bm' : '');
             return '<span role="button" tabindex="0" class="' + cls + '" onclick="App.tapAyah(' + i + ')">' + Z(t) + ' <span class="mq-end">' + ar(i + 1) + '</span></span> ';
-        }).join('') + '</div></div>';
+        }).join('') + '</div>' + (s.n === 114 ? duaBlock() : '') + '</div>';
         if (state.sel !== null) {
             h += '<div class="mq-sheet"><div class="mq-sheet-t">' + s.name + ' · آية ' + ar(state.sel + 1) + '</div><div class="mq-sheet-b">' +
                 '<button type="button" onclick="App.playAyah(' + s.n + ',' + state.sel + ')">▶ استماع</button>' +
@@ -499,7 +503,7 @@ var App = (function () {
                 fr.addEventListener('touchend', function (e) {
                     if (x0 === null) return;
                     var dx = e.changedTouches[0].clientX - x0; x0 = null;
-                    if (dx < -60 && state.page < 604) goPage(state.page + 1);
+                    if (dx < -60 && state.page < 605) goPage(state.page + 1);
                     else if (dx > 60 && state.page > 1) goPage(state.page - 1);
                 }, { passive: true });
             }
