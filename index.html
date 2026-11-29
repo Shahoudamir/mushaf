@@ -337,8 +337,7 @@ var App = (function () {
         h += '<div class="mq-bar"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
             '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
             '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button>' +
-            '<button type="button" class="mq-ghost" onclick="App.setPageMode(false)">عرض السورة</button>' +
-            '<div class="mq-fs"><button type="button" aria-label="تصغير" onclick="App.setPageFs(-1)">أ-</button><button type="button" aria-label="تكبير" onclick="App.setPageFs(1)">أ+</button></div></div></div>';
+                        '<div class="mq-fs"><button type="button" aria-label="تصغير" onclick="App.setPageFs(-1)">أ-</button><button type="button" aria-label="تكبير" onclick="App.setPageFs(1)">أ+</button></div></div></div>';
         h += '<div class="mq-frame' + (state.page <= 2 ? ' illum' : '') + '" id="mq-fr">';
         h += '<div class="mq-phead"><span class="mq-pcell">الجُزْءُ ' + JN[juz - 1] + '</span><span class="mq-pcell">سُورَةُ ' + firstSurah.name + ' · ' + ar(firstSurah.n) + '</span></div>';
         h += '<div class="mq-plines" id="mq-plines">';
@@ -561,7 +560,7 @@ var App = (function () {
         state.last = lsGet('mushaf.last.v1', null);
         state.lastPage = lsGet('mushaf.lastpage.v1', null);
         state.pageFs = +lsGet('mushaf.pfs.v1', 0) || 0;
-        state.pageMode = lsGet('mushaf.pagemode.v1', true);
+        state.pageMode = true;
         state.fontSize = lsGet('mushaf.font.v1', 30);
         Promise.all([
             fetch('quran.json').then(function (r) { return r.json(); }),
