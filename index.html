@@ -407,7 +407,7 @@ var App = (function () {
     }
 
     var GAPW = 3, FITF = 0.99;
-    var APP_VERSION = 'v26';
+    var APP_VERSION = 'v27';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -441,13 +441,13 @@ var App = (function () {
         setVh();
         var apply = function () {
             var avail = cont.clientWidth - 2;
-            var base = 26;
+            var base = 26, sc = (cont.getBoundingClientRect().width / cont.offsetWidth) || 1;
             cont.style.fontSize = pageBaseSize(avail) + 'px';
             Array.prototype.forEach.call(cont.children, function (row) {
                 if (row.classList.contains('center') || !row.textContent.trim()) return;
                 row.style.fontSize = base + 'px'; row.style.justifyContent = ''; row.style.gap = '';
                 var kids = row.children, w = 0, i;
-                for (i = 0; i < kids.length; i++) w += kids[i].getBoundingClientRect().width;
+                for (i = 0; i < kids.length; i++) w += kids[i].getBoundingClientRect().width / sc;
                 w += Math.max(0, kids.length - 1) * 0.03 * base;
                 var ratio = avail / Math.max(w, 1);
                 var maxH = Math.max(12, (row.clientHeight || 40) / 1.22);
