@@ -412,6 +412,8 @@ var App = (function () {
             var nv = document.querySelector('.mq-page .mq-navrow'); var ov = nv ? nv.getBoundingClientRect().bottom + 10 - window.innerHeight : 0;
             var minH = 15 * fs * 1.75;
             cont.style.height = Math.max(minH, 300 - ov - 4) + 'px';
+            var ex = document.documentElement.scrollHeight - window.innerHeight;
+            if (ex > 0) cont.style.height = Math.max(minH, parseFloat(cont.style.height) - ex) + 'px';
             Array.prototype.forEach.call(cont.children, function (row) {
                 if (row.classList.contains('center') || !row.textContent.trim()) { return; }
                 var w = 0, kids = row.children;
