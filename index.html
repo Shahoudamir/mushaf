@@ -153,26 +153,6 @@ body { background: #0b3d2e; }
 .mq-bar { flex-wrap: wrap; gap: 6px; }
 .mq-page:has(#mq-fr) { padding-left: 8px; padding-right: 8px; }
 .mq-pjump input { width: 64px; text-align: center; padding: 6px 4px; border-radius: 10px; border: 1px solid rgba(212,175,90,.5); background: rgba(255,255,255,.07); min-height: 40px; box-sizing: border-box; }
-/* paper theme + tajweed (v21) */
-.tj-g{color:#1fa05a}.tj-d{color:#9a9a9a}.tj-q{color:#14a3c7}.tj-m6{color:#d81b7a}.tj-m45{color:#b59a1c}.tj-mj{color:#e08a00}.tj-m2{color:#ec5f9c}
-.mq-pv{background:#fffdf0;padding:calc(6px + env(safe-area-inset-top)) 8px calc(4px + env(safe-area-inset-bottom))}
-.mq-pv .mq-phead{height:28px;margin-bottom:5px}
-.mq-pv .mq-pcell{background:#fbf3cf;border:1.5px solid #b8893a;box-shadow:none;color:#1b4d3e;border-radius:5px}
-.mq-pv .mq-pbanner{background:#fbf3cf;border:1.5px solid #b8893a;box-shadow:inset 0 0 0 2px #fffdf0,inset 0 0 0 3px #1c8f7f;color:#1b4d3e}
-.mq-pv .mq-plines{border:2px solid #1c8f7f;box-shadow:0 0 0 3px #fffdf0,0 0 0 5px #b8893a;padding:2px 3px;margin:3px 3px 0;border-radius:2px;background:#fffdf0}
-.mq-pv .mq-pline{color:#151515}
-.mq-pv .mq-pbis{color:#151515}
-.mq-pv .mq-pend{color:#8a6a12}
-.mq-pv .mq-pw.on,.mq-pv .mq-pend.on{background:rgba(224,175,40,.38)}
-.mq-pv .mq-pbanner .mq-med,.mq-pv .mq-med{border-color:#b8893a}
-.mq-leg{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto;gap:2px 2px;margin:9px 3px 0;padding:3px 4px;border:1px solid #1c8f7f;background:#fffbe0;font-size:8.6px;line-height:1.25;color:#1b2b25;font-family:system-ui,'Amiri',serif}
-.mq-leg span{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden}
-.mq-leg .d{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
-.mq-leg .g{background:#1fa05a}.mq-leg .dg{background:#9a9a9a}.mq-leg .q{background:#14a3c7}.mq-leg .m6{background:#d81b7a}.mq-leg .m45{background:#b59a1c}.mq-leg .mj{background:#e08a00}.mq-leg .m2{background:#ec5f9c}
-.mq-pv .mq-pfoot{color:#7a5a14;height:30px}
-.mq-pv .mq-hz{color:#6b5a2a;opacity:1}
-.mq-pv .mq-pnav{background:#fbf3cf;border:1px solid #b8893a;color:#7a5a14}
-.mq-pv .mq-pnum{border-color:#b8893a;color:#7a5a14;background:#fbf3cf}
 </style>
 </head>
 <body>
@@ -382,24 +362,6 @@ var App = (function () {
         return h;
     }
 
-    var TJC = {ghunnah:'g',ikhafa:'g',ikhafa_shafawi:'g',idgham_ghunnah:'g',idgham_shafawi:'g',iqlab:'g',idgham_wo_ghunnah:'d',idgham_mutajanisayn:'d',idgham_mutaqaribayn:'d',ham_wasl:'d',slnt:'d',laam_shamsiyah:'d',qalaqah:'q',madda_necessary:'m6',madda_obligatory_mottasel:'m45',madda_obligatory_monfasel:'m45',madda_permissible:'mj',madda_normal:'m2'};
-    function tjw(text, sp) {
-        var t = Z(text), rule = [], bi = -1, i, c;
-        for (i = 0; i < t.length; i++) {
-            c = t.charAt(i);
-            if (/\p{L}/u.test(c) && c !== '\u06E5' && c !== '\u06E6' && c !== '\u0640') bi++;
-            var r = '';
-            for (var k = 0; k < sp.length; k++) if (bi >= sp[k][0] && bi < sp[k][1]) { r = TJC[sp[k][2]] || ''; if (r) break; }
-            rule.push(bi < 0 ? '' : r);
-        }
-        var out = '', cur = '', buf = '';
-        for (i = 0; i < t.length; i++) {
-            if (rule[i] !== cur) { out += cur ? '<i class="tj-' + cur + '">' + buf + '</i>' : buf; buf = ''; cur = rule[i]; }
-            buf += t.charAt(i);
-        }
-        out += cur ? '<i class="tj-' + cur + '">' + buf + '</i>' : buf;
-        return out;
-    }
     function renderPageView() {
         if (state.page === 605) return '<div class="mq-page"><div class="mq-frame' + (state.flipDir === 1 ? ' flipF' : '') + '" id="mq-fr">' + duaBlock() + '</div><div class="mq-navrow"><button type="button" onclick="App.goPage(604)">‹ الصفحة السابقة</button><button type="button" disabled>الصفحة التالية ›</button></div></div>';
         var pg = PAGES[state.page - 1];
@@ -428,13 +390,12 @@ var App = (function () {
             h += '<div class="mq-pline">';
             items.forEach(function (it) {
                 if (it[0] === 1) h += '<span class="mq-pbis">' + BIS + '</span>';
-                else if (it[0] === 2) h += '<span class="mq-pw' + (it[2] === curGa ? ' on' : '') + '" onclick="App.tapWord(' + it[2] + ')">' + (it[3] ? tjw(it[1], it[3]) : Z(it[1])) + '</span>';
+                else if (it[0] === 2) h += '<span class="mq-pw' + (it[2] === curGa ? ' on' : '') + '" onclick="App.tapWord(' + it[2] + ')">' + Z(it[1]) + '</span>';
                 else if (it[0] === 3) h += '<span class="mq-pend' + (it[1] === curGa ? ' on' : '') + '" onclick="App.tapWord(' + it[1] + ')">' + ar(GA_AYAH[it[1]]) + '</span>';
             });
             h += '</div>';
         }
         h += '</div>';
-        h += '<div class="mq-leg"><span><b class="d m6"></b>مدّ ٦ حركات لزوماً</span><span><b class="d mj"></b>مدّ ٢ أو ٤ أو ٦ جوازاً</span><span><b class="d g"></b>إخفاء ومواقع الغنّة</span><span><b class="d q"></b>قلقلة</span><span><b class="d m45"></b>مدّ واجب ٤ أو ٥ حركات</span><span><b class="d m2"></b>مدّ حركتان</span><span><b class="d dg"></b>إدغام وما لا يُلفظ</span><span></span></div>';
         h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-hz">الحِزْبُ ' + ar(hizb) + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + ar(state.page) + '</button><span class="mq-hz">' + ar(state.page) + ' / ٦٠٤</span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
@@ -445,7 +406,7 @@ var App = (function () {
         return h;
     }
 
-    var APP_VERSION = 'v22';
+    var APP_VERSION = 'v23';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -466,7 +427,7 @@ var App = (function () {
                 if (n > 1 && w > mx) mx = w;
             });
         });
-        var v = Math.max(14, Math.min(40, avail / mx * 100 * 0.95));
+        var v = Math.max(14, Math.min(40, avail / mx * 100 * 0.97));
         pageBaseSize.w = avail; pageBaseSize.v = v; lsSet('mushaf.base.v1', { w: avail, v: v, ver: APP_VERSION }); return v;
     }
     function setVh() {
