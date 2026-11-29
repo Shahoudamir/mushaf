@@ -131,6 +131,7 @@ var App = (function () {
     function ayahUrl(g) { return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + g + '.mp3'; }
     function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
     function norm(s) { return s.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
+    function Z(t) { return String(t).replace(/\u06DF/g, '\u06E0'); }
     function gaOf(s, a) { return SURAHS[s - 1].g + a; }
     function parseNum(v) { return parseInt(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10) || 0; }
     function fmt(t) { if (!isFinite(t)) t = 0; var m = Math.floor(t / 60), s = Math.floor(t % 60); return ar(m + ':' + String(s).padStart(2, '0')); }
@@ -331,7 +332,7 @@ var App = (function () {
             h += '<div class="mq-pline">';
             items.forEach(function (it) {
                 if (it[0] === 1) h += '<span class="mq-pbis">' + BIS + '</span>';
-                else if (it[0] === 2) h += '<span class="mq-pw' + (it[2] === curGa ? ' on' : '') + '" onclick="App.tapWord(' + it[2] + ')">' + it[1] + '</span>';
+                else if (it[0] === 2) h += '<span class="mq-pw' + (it[2] === curGa ? ' on' : '') + '" onclick="App.tapWord(' + it[2] + ')">' + Z(it[1]) + '</span>';
                 else if (it[0] === 3) h += '<span class="mq-pend' + (it[1] === curGa ? ' on' : '') + '" onclick="App.tapWord(' + it[1] + ')">' + ar(GA_AYAH[it[1]]) + '</span>';
             });
             h += '</div>';
@@ -381,7 +382,7 @@ var App = (function () {
         h += '<div class="mq-text" style="font-size:' + state.fontSize + 'px">' + s.a.map(function (t, i) {
             var active = state.mode && state.mode.kind === 'ayah' && state.mode.n === s.n && state.mode.i === i;
             var cls = 'mq-ay' + (active ? ' on' : '') + (isMarked(s.n, i + 1) ? ' bm' : '');
-            return '<span role="button" tabindex="0" class="' + cls + '" onclick="App.tapAyah(' + i + ')">' + t + ' <span class="mq-end">' + ar(i + 1) + '</span></span> ';
+            return '<span role="button" tabindex="0" class="' + cls + '" onclick="App.tapAyah(' + i + ')">' + Z(t) + ' <span class="mq-end">' + ar(i + 1) + '</span></span> ';
         }).join('') + '</div></div>';
         if (state.sel !== null) {
             h += '<div class="mq-sheet"><div class="mq-sheet-t">' + s.name + ' · آية ' + ar(state.sel + 1) + '</div><div class="mq-sheet-b">' +
@@ -432,7 +433,7 @@ var App = (function () {
         h += state.marks.map(function (m) {
             var s = SURAHS[m.s - 1];
             return '<div class="mq-card"><div class="mq-small">' + s.name + ' · آية ' + ar(m.a) + '</div>' +
-                '<div class="mq-cardtext">' + s.a[m.a - 1] + ' <span class="mq-end">' + ar(m.a) + '</span></div><div class="mq-sheet-b">' +
+                '<div class="mq-cardtext">' + Z(s.a[m.a - 1]) + ' <span class="mq-end">' + ar(m.a) + '</span></div><div class="mq-sheet-b">' +
                 '<button type="button" onclick="App.playAyah(' + m.s + ',' + (m.a - 1) + ')">▶ استماع</button>' +
                 '<button type="button" onclick="App.openSurahTab(' + m.s + ')">قراءة</button>' +
                 '<button type="button" onclick="App.toggleMark(' + m.s + ',' + m.a + ')">إزالة</button></div></div>';
@@ -528,7 +529,7 @@ var App = (function () {
             fetch('quran.json').then(function (r) { return r.json(); }),
             fetch('pages.json').then(function (r) { return r.json(); })
         ]).then(function (rs) {
-            SURAHS = rs[0].s; BIS = rs[0].bis; PAGES = rs[1];
+            SURAHS = rs[0].s; BIS = Z(rs[0].bis); PAGES = rs[1];
             buildMaps();
             render();
             checkIntegrity();
