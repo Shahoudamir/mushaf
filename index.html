@@ -409,7 +409,7 @@ var App = (function () {
             var fs = Math.max(12, Math.min(40, pageBaseSize(avail) + state.pageFs));
             cont.style.fontSize = fs + 'px';
             cont.style.height = '300px';
-            var ov = document.documentElement.scrollHeight - window.innerHeight;
+            var nv = document.querySelector('.mq-page .mq-navrow'); var ov = nv ? nv.getBoundingClientRect().bottom + 10 - window.innerHeight : 0;
             var minH = 15 * fs * 1.75;
             cont.style.height = Math.max(minH, 300 - ov - 4) + 'px';
             Array.prototype.forEach.call(cont.children, function (row) {
