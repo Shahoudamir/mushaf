@@ -243,7 +243,7 @@ body.day .mq-pv .mq-pfoot .mq-pgrp { gap: 8px; padding: 0 10px; }
 var App = (function () {
     var SURAHS = null, BIS = '';
     var RECITERS = {
-        alafasy: { name: 'الشيخ مشاري راشد العفاسي', sd: 'mishary-alafasy', ay: function (s, a, g) { return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + g + '.mp3'; } },
+        alafasy: { name: 'الشيخ مشاري راشد العفاسي', sd: 'mishary-alafasy', ay: function (s, a, g) { return 'https://everyayah.com/data/Alafasy_128kbps/' + pad(s) + pad(a) + '.mp3'; } },
         shuraim: { name: 'الشيخ سعود الشريم', sd: 'saud-shuraim', ay: function (s, a, g) { return 'https://everyayah.com/data/Saood_ash-Shuraym_128kbps/' + pad(s) + pad(a) + '.mp3'; } }
     };
     var reciterId = (function () { try { var v = JSON.parse(localStorage.getItem('mq-reciter')); return RECITERS[v] ? v : 'alafasy'; } catch (e) { return 'alafasy'; } })();
@@ -257,9 +257,11 @@ var App = (function () {
         integrity: '..'
     };
     var audio = document.getElementById('audio');
-    var spare = new Audio(); spare.preload = 'auto'; spare.setAttribute('playsinline', '');
+    function mkEl() { var e = new Audio(); e.preload = 'auto'; e.setAttribute('playsinline', ''); return e; }
+    var Q = [mkEl(), mkEl()];   // elements holding the next two ayahs; they swap roles with `audio` at each handover
+    var leadMs = +lsGet('mq-lead', 80) || 80, hoT = 0, hoTimer = null, pgen = 0, NOTIMER = false;
     var SILENT = 'data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-    function bindA(ev, fn) { [audio, spare].forEach(function (el) { el.addEventListener(ev, function (e) { if (e.target === audio) fn(e); }); }); }
+    function bindA(ev, fn) { [audio].concat(Q).forEach(function (el) { el.addEventListener(ev, function (e) { if (e.target === audio) fn(e); }); }); }
     var root = document.getElementById('app');
     var sleepTimer = null;
 
@@ -309,15 +311,17 @@ var App = (function () {
         audio.play().then(function () { state.playing = true; state.audioErr = false; soft(); })
             .catch(function () { state.playing = false; state.audioErr = true; render(); });
         state.mode = m;
-        primeSpare(); preloadNext();
+        setMeta(); primeSpare(); preloadNext();
         soft();
     }
-    // The spare element must get one play() inside a user tap, or iOS refuses to start it later on its own.
+    // The spare elements must each get one play() inside a user tap, or iOS refuses to start them later on its own.
     function primeSpare() {
-        if (spare.__primed || spare.__priming) return;
-        spare.__priming = true;
-        var done = function (ok) { spare.__priming = false; spare.__primed = !!ok; spare.dataset.cur = ''; preloadNext(); };
-        try { spare.src = SILENT; var p = spare.play(); if (p && p.then) p.then(function () { spare.pause(); done(true); }).catch(function () { done(false); }); else done(true); } catch (e) { done(false); }
+        Q.forEach(function (el) {
+            if (el.__primed || el.__priming) return;
+            el.__priming = true;
+            var done = function (ok) { el.__priming = false; el.__primed = !!ok; el.dataset.cur = ''; preloadNext(); };
+            try { el.src = SILENT; var p = el.play(); if (p && p.then) p.then(function () { el.pause(); done(true); }).catch(function () { done(false); }); else done(true); } catch (e) { done(false); }
+        });
     }
     function nextMode(m) {
         if (!m || m.kind !== 'ayah') return null;
@@ -325,31 +329,92 @@ var App = (function () {
         if (m.i + 1 < s.c) return { kind: 'ayah', n: m.n, i: m.i + 1 };
         return state.repeat ? { kind: 'ayah', n: m.n, i: 0 } : null;
     }
-    function preloadNext() {
-        if (spare.__priming) return;
-        var nm = nextMode(state.mode); if (!nm) return;
-        var url = modeUrl(nm);
-        if (spare.dataset.cur !== url) { spare.src = url; spare.dataset.cur = url; spare.preload = 'auto'; try { spare.load(); } catch (e) {} }
+    function nextN(m, k) { var x = m; for (var i = 0; i < k; i++) { x = nextMode(x); if (!x) return null; } return x; }
+    // Download the file fully into memory (blob) so the handover never waits for the network and iOS cannot defer loading.
+    // Falls back to letting the element stream the URL if the download is not allowed or fails.
+    function fillEl(el, url, done) {
+        el.dataset.cur = url;
+        if (el.__ab) { try { el.__ab.abort(); } catch (e) {} el.__ab = null; }
+        if (el.__blob) { try { URL.revokeObjectURL(el.__blob); } catch (e) {} el.__blob = null; }
+        el.__ready = false;
+        var stale = function () { return el.dataset.cur !== url; };
+        var finish = function (src) { if (stale()) { if (done) done(); return; } el.src = src; try { el.load(); } catch (e) {} el.__ready = true; if (done) done(); };
+        if (window.fetch && window.AbortController) {
+            var ab = new AbortController(); el.__ab = ab;
+            fetch(url, { signal: ab.signal }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) {
+                if (stale()) { if (done) done(); return; }
+                el.__blob = URL.createObjectURL(bl); finish(el.__blob);
+            }).catch(function () { finish(url); });
+        } else finish(url);
     }
+    function preloadNext() {
+        if (Q.some(function (e) { return e.__priming; })) return;
+        var gen = ++pgen, jobs = [];
+        Q.forEach(function (el, i) {
+            if (el.__tail) return;
+            var nm = nextN(state.mode, i + 1), url = nm ? modeUrl(nm) : '';
+            if (url && el.dataset.cur !== url) jobs.push([el, url]);
+        });
+        (function run() { var j = jobs.shift(); if (!j || gen !== pgen) return; fillEl(j[0], j[1], run); })();
+    }
+    function readyOk(el, late) { return el.__ready && (el.__blob ? true : el.readyState >= (late ? 2 : 3)); }
     // Hand over to the preloaded element. The old one is left to finish by itself, so nothing is cut off.
-    function advance(minReady) {
+    function advance(late) {
         var nm = nextMode(state.mode); if (!nm) return false;
-        var url = modeUrl(nm);
-        if (spare.dataset.cur !== url || spare.readyState < minReady) return false;
-        var old = audio; audio = spare; spare = old;
+        var el = Q[0];
+        if (el.dataset.cur !== modeUrl(nm) || !readyOk(el, late)) return false;
+        var old = audio; audio = el; Q = [Q[1], old];
+        old.__tail = true;
+        setTimeout(function () { try { old.pause(); } catch (e) {} old.__tail = false; preloadNext(); }, 700);
         audio.playbackRate = state.rate; state.dur = audio.duration || 0;
+        hoT = performance.now();
         var pr = audio.play(); if (pr && pr.catch) pr.catch(function () { state.playing = false; state.audioErr = true; render(); });
         state.mode = nm; state.playing = true; state.audioErr = false;
+        setMeta();
         var pg0 = state.page; followPage();
         if (state.page !== pg0) render(); else soft();
         preloadNext();
         return true;
     }
+    // Start the next ayah leadMs early. leadMs follows the measured delay between play() and sound, so the new ayah starts as the old one ends.
+    function scheduleHandover() {
+        clearTimeout(hoTimer);
+        if (NOTIMER || !state.playing || !state.mode || state.mode.kind !== 'ayah' || audio.paused) return;
+        var d = audio.duration, t = audio.currentTime; if (!d || !isFinite(d)) return;
+        var ms = (d - t) / (state.rate || 1) * 1000 - leadMs;
+        hoTimer = setTimeout(function () { if (!advance(false) && (audio.duration - audio.currentTime) > 0.25) hoTimer = setTimeout(scheduleHandover, 120); }, Math.max(0, ms));
+    }
     setInterval(function () {
-        if (!state.playing || !state.mode || state.mode.kind !== 'ayah' || audio.paused) return;
+        if (NOTIMER || !state.playing || !state.mode || state.mode.kind !== 'ayah' || audio.paused) return;
         var d = audio.duration, t = audio.currentTime;
-        if (d && isFinite(d) && t > 0.3 && d - t < 0.07) advance(3);
-    }, 20);
+        if (d && isFinite(d) && t > 0.3 && (d - t) / (state.rate || 1) * 1000 < leadMs) advance(false);
+    }, 25);
+    ['playing', 'durationchange', 'ratechange', 'seeked'].forEach(function (ev) { bindA(ev, scheduleHandover); });
+    bindA('playing', function () {
+        if (!hoT) return;
+        var lat = performance.now() - hoT; hoT = 0;
+        if (lat > 0 && lat < 1500) { (window.__lat = window.__lat || []).push(Math.round(lat)); leadMs = Math.round(Math.min(250, Math.max(30, leadMs * 0.5 + lat * 0.5))); lsSet('mq-lead', leadMs); }
+    });
+    // Lock-screen and headset controls.
+    function setMeta() {
+        if (!('mediaSession' in navigator) || !state.mode || !window.MediaMetadata) return;
+        var m = state.mode, sr = SURAHS[m.n - 1];
+        try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'سورة ' + sr.name + (m.kind === 'ayah' ? ' - آية ' + (m.i + 1) : ''), artist: RECITER_NAME(), album: 'القرآن الكريم' }); } catch (e) {}
+    }
+    function stepAyah(d) {
+        var m = state.mode; if (!m) return;
+        if (m.kind !== 'ayah') { step(d); return; }
+        var i = Math.min(SURAHS[m.n - 1].c - 1, Math.max(0, m.i + d));
+        startPlay({ kind: 'ayah', n: m.n, i: i }); followPage(); render();
+    }
+    if ('mediaSession' in navigator) {
+        try {
+            navigator.mediaSession.setActionHandler('play', function () { if (audio.paused) toggle(); });
+            navigator.mediaSession.setActionHandler('pause', function () { if (!audio.paused) toggle(); });
+            navigator.mediaSession.setActionHandler('nexttrack', function () { stepAyah(1); });
+            navigator.mediaSession.setActionHandler('previoustrack', function () { stepAyah(-1); });
+        } catch (e) {}
+    }
     function toggle() {
         if (!state.mode) return;
         if (audio.paused) {
@@ -364,8 +429,8 @@ var App = (function () {
         startPlay({ kind: 'surah', n: n });
     }
 
-    bindA('play', function () { state.playing = true; soft(); });
-    bindA('pause', function () { state.playing = false; soft(); });
+    bindA('play', function () { state.playing = true; try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {} soft(); });
+    bindA('pause', function () { state.playing = false; try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {} soft(); });
     bindA('timeupdate', function () {
         state.cur = audio.currentTime;
         var r = document.getElementById('mq-seek'), t1 = document.getElementById('mq-tcur'), mm = document.getElementById('mq-mini');
@@ -386,7 +451,7 @@ var App = (function () {
         var mode = state.mode; if (!mode) return;
         var s = SURAHS[mode.n - 1];
         if (mode.kind === 'ayah') {
-            if (advance(2)) return;
+            if (advance(true)) return;
             if (mode.i + 1 < s.c) { state.mode = { kind: 'ayah', n: mode.n, i: mode.i + 1 }; followPage(); effectPlay(); }
             else if (state.repeat) { state.mode = { kind: 'ayah', n: mode.n, i: 0 }; effectPlay(); }
             else { state.playing = false; render(); }
@@ -406,7 +471,7 @@ var App = (function () {
             audio.play().then(function () { state.playing = true; state.audioErr = false; soft(); })
                 .catch(function () { state.playing = false; state.audioErr = true; render(); });
         }
-        preloadNext();
+        setMeta(); preloadNext();
         soft();
     }
 
@@ -488,7 +553,7 @@ var App = (function () {
     function setFilter(f) { state.filter = f; render(); }
     function setQ(v) { state.q = v; render(); }
     function setFont(f) { state.fontSize = Math.min(48, Math.max(22, f)); lsSet('mushaf.font.v1', state.fontSize); render(); }
-    function setRate() { state.rate = state.rate === 1 ? 1.25 : state.rate === 1.25 ? 1.5 : state.rate === 1.5 ? 0.75 : 1; audio.playbackRate = state.rate; spare.playbackRate = state.rate; render(); }
+    function setRate() { state.rate = state.rate === 1 ? 1.25 : state.rate === 1.25 ? 1.5 : state.rate === 1.5 ? 0.75 : 1; audio.playbackRate = state.rate; Q.forEach(function (e) { e.playbackRate = state.rate; }); render(); }
     function seekTo(v) { audio.currentTime = +v; state.cur = +v; }
 
     function diamond(n) { return '<span class="mq-dia"><span>' + ar(n) + '</span></span>'; }
@@ -899,7 +964,7 @@ var App = (function () {
 
     return {
         init: init, state: state,
-        setReciter: function (r) { if (!RECITERS[r] || r === reciterId) return; reciterId = r; lsSet('mq-reciter', r); if (state.playing) { try { audio.pause(); } catch (e) {} state.playing = false; } audio.removeAttribute('src'); try { audio.load(); } catch (e) {} spare.dataset.cur = ''; spare.removeAttribute('src'); render(); },
+        setReciter: function (r) { if (!RECITERS[r] || r === reciterId) return; reciterId = r; lsSet('mq-reciter', r); if (state.playing) { try { audio.pause(); } catch (e) {} state.playing = false; } audio.removeAttribute('src'); try { audio.load(); } catch (e) {} pgen++; Q.forEach(function (e) { e.dataset.cur = ''; e.removeAttribute('src'); }); render(); },
         setTheme: function (t) { var on = t === 'day'; document.body.classList.toggle('day', on); document.documentElement.classList.toggle('day', on); lsSet('mq-theme', on ? 'day' : 'night'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = on ? '#fffcf7' : '#0b3d2e'; render(); if (state.page) setTimeout(function () { if (window.fitPageLines) window.fitPageLines(); }, 0); },
         go: go, setFilter: setFilter, setQ: setQ, openSurah: openSurah,
         backToList: function () { state.open = null; state.page = null; state.sel = null; render(); },
@@ -909,6 +974,7 @@ var App = (function () {
         setRepeat: function () { state.repeat = !state.repeat; render(); },
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
+        dbg: { noTimer: function (v) { NOTIMER = !!v; clearTimeout(hoTimer); }, lead: function () { return leadMs; } },
         goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
