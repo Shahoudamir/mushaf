@@ -1089,9 +1089,18 @@ var App = (function () {
         return h;
     }
 
+    function continueReading() {
+        if (PAGES && state.lastPage) { state.tab = 'quran'; state.open = null; goPage(state.lastPage); }
+        else if (state.last) { state.tab = 'quran'; resume(); }
+        else toast('لم تبدأ القراءة بعد');
+    }
     function renderSettings() {
         var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
         var h = '<div class="mq-page"><h2 class="mq-h">الإعدادات</h2>';
+        var cp = state.lastPage || (state.last && PAGES && PAGE_OF[gaOf(state.last.s, state.last.a)]) || null;
+        h += '<div class="mq-card"><div class="mq-small">متابعة القراءة</div><button type="button" class="mq-resume" onclick="App.continueReading()"><b>↩ متابعة من حيث وصلت</b><span class="mq-small">' + (cp ? 'صفحة ' + ar(cp) : (state.last ? 'سورة ' + SURAHS[state.last.s - 1].name + ' · آية ' + ar(state.last.a) : 'لم تبدأ بعد')) + (state.last && cp && PAGE_OF[gaOf(state.last.s, state.last.a)] === cp ? ' · ' + SURAHS[state.last.s - 1].name + ' آية ' + ar(state.last.a) : '') + '</span></button>';
+        if (state.marks.length) h += '<div class="mq-small" style="margin-top:10px">علاماتك</div>' + state.marks.map(function (m) { return '<button type="button" class="mq-resume" style="margin-top:6px" onclick="App.goMark(' + m.s + ',' + m.a + ')"><span class="mq-small"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + MCOL[m.c || 0] + '"></i>' + SURAHS[m.s - 1].name + ' · آية ' + ar(m.a) + '</span></button>'; }).join('');
+        h += '</div>';
         var dayOn = document.body.classList.contains('day'); h += '<div class="mq-card"><div class="mq-small">المظهر</div><div class="mq-themebtns"><button type="button" class="' + (dayOn ? '' : 'on') + '" onclick="App.setTheme(\'night\')">ليلي</button><button type="button" class="' + (dayOn ? 'on' : '') + '" onclick="App.setTheme(\'day\')">نهاري</button></div></div>';
         h += '<div class="mq-card"><div class="mq-small">القارئ</div><div class="mq-themebtns"><button type="button" class="' + (reciterId === 'alafasy' ? 'on' : '') + '" onclick="App.setReciter(\'alafasy\')">العفاسي</button><button type="button" class="' + (reciterId === 'shuraim' ? 'on' : '') + '" onclick="App.setReciter(\'shuraim\')">الشريم</button></div></div>';
         h += '<div class="mq-card"><div class="mq-small">حجم الخط في عرض الصفحة</div><div class="mq-cardtext" style="font-size:18px">ثابت: ' + (pageBaseSize.v ? ar(Math.round(pageBaseSize.v * 10) / 10) : '') + ' px</div></div>';
@@ -1209,7 +1218,7 @@ var App = (function () {
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         dbg: { noTimer: function (v) { NOTIMER = !!v; clearTimeout(hoTimer); }, lead: function () { return leadMs; } },
-        markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
+        continueReading: continueReading, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
         goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
