@@ -340,6 +340,12 @@ body.black .ix-badge.cur { background: #3a3a3a !important; }
 body.black .ix-strip button, body.black .ix-strip b { color: #bdbdbd !important; }
 body.black .ix-ring .a { stroke: #bdbdbd; }
 body.black .mq-pimg { filter: grayscale(1) invert(1) contrast(1.6) brightness(.95); }
+body.black .mq-disc { background: radial-gradient(circle,#2a2a2a,#0a0a0a); color: #fff; border-color: #6b6b6b; }
+body.black .mq-tabs button { color: #cfcfcf; }
+body.black .mq-tabs button.on { color: #fff; background: rgba(255,255,255,.14); }
+body.black .mq-sheet-b button, body.black .mq-navrow button, body.black .mq-ghost, body.black .mq-fs button, body.black .mq-chips button, body.black .mq-tools button, body.black .mq-grid button, body.black .mq-pnav, body.black .mq-themebtns button, body.black .mq-search, body.black .mq-sel { background: rgba(255,255,255,.07); border-color: #555; color: #fff; }
+body.black .ix-seg { background: rgba(255,255,255,.12); }
+body.black .mq-picker, body.black .mq-pfoot, body.black .mq-item { border-color: #2a2a2a; }
 </style>
 </head>
 <body>
@@ -949,7 +955,8 @@ var App = (function () {
     var CARD = { dark: false, s: 1, a: 1, b: 1, blob: null, busy: false };
     function cardPal() {
         var dark = CARD.dark;
-        return dark ? { bg: '#06241b', ban: '#0b3a2c', line: '#d4af5a', ink: '#f3ead3', bis: '#a99f80', mark: '#d4af5a', foot: '#a99f80', cream: false }
+        return dark && document.body.classList.contains('black') ? { bg: '#000000', ban: '#1a1a1a', line: '#8c8c8c', ink: '#ffffff', bis: '#bdbdbd', mark: '#d8d8d8', foot: '#bdbdbd', cream: false }
+                    : dark ? { bg: '#06241b', ban: '#0b3a2c', line: '#d4af5a', ink: '#f3ead3', bis: '#a99f80', mark: '#d4af5a', foot: '#a99f80', cream: false }
                     : { bg: '#f8f1e1', ban: '#fdf8ec', line: '#b3925a', ink: '#1c1c1c', bis: '#8f8a7e', mark: '#b3925a', foot: '#8f8a7e', cream: true };
     }
     function cardRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
