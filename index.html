@@ -250,6 +250,8 @@ body.day .mq-pv .mq-pfoot .mq-pgrp { gap: 8px; padding: 0 10px; }
 .mq-pend.bmk::after { content: ''; position: absolute; top: -9px; right: -6px; width: 9px; height: 14px; background: var(--bmc,#c0392b); clip-path: polygon(0 0,100% 0,100% 100%,50% 75%,0 100%); }
 .mq-bm { position: absolute; inset: 0; pointer-events: none; }
 .mq-bm b { position: absolute; right: 1.5%; width: 3.2%; height: 5.5%; background: #c0392b; clip-path: polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.mq-vp { height: 10px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; margin: 8px 0; } .mq-vp i { display:block; height:100%; width:0; background: #d4af5a; transition: width .25s; }
+#mq-vid video { width: 100%; border-radius: 10px; margin-top: 8px; background:#000; }
 </style>
 </head>
 <body>
@@ -801,6 +803,7 @@ var App = (function () {
             '<span>إلى</span><button type="button" onclick="App.cardRange(1,-1)">−</button><b id="mq-card-b"></b><button type="button" onclick="App.cardRange(1,1)">+</button></div>' +
             '<div class="mq-card-p"><img id="mq-card-img" alt="بطاقة الآية"></div>' +
             '<div class="mq-card-b"><button type="button" onclick="App.cardSave()">⬇ تنزيل الصورة</button>' + '<button type="button" onclick="App.cardShare()">↗ مشاركة</button>' + '</div>' +
+            '<div class="mq-card-b"><button type="button" onclick="App.vidMake()">🎬 فيديو بالتلاوة (حتى ' + ar(VID_MAX) + ' آيات)</button></div><div id="mq-vid-p" class="mq-vp" style="display:none"><i></i></div><div id="mq-vid-l" class="mq-card-n"></div><div id="mq-vid"></div>' +
             '<div class="mq-card-n">في الآيفون: إذا لم يظهر التنزيل، اضغط مطولاً على الصورة ثم «حفظ في الصور».</div></div>';
         box.style.display = 'block';
         var go = function () { cardRefresh(); };
@@ -824,7 +827,7 @@ var App = (function () {
         if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {});
         else cardSave();
     }
-    function cardClose() { var b = document.getElementById('mq-card'); if (b) { var im = document.getElementById('mq-card-img'); if (im && im.dataset.u) URL.revokeObjectURL(im.dataset.u); b.style.display = 'none'; b.innerHTML = ''; } }
+    function cardClose() { if (VID.busy) return; var v = document.getElementById('mq-vid'); if (v && v.dataset.u) URL.revokeObjectURL(v.dataset.u); var b = document.getElementById('mq-card'); if (b) { var im = document.getElementById('mq-card-img'); if (im && im.dataset.u) URL.revokeObjectURL(im.dataset.u); b.style.display = 'none'; b.innerHTML = ''; } }
     function cardCur() { var m = state.mode; if (m && m.kind === 'ayah') cardOpen(m.n, m.i + 1); else if (state.last) cardOpen(state.last.s, state.last.a); else toast('اضغط على آية أولاً ثم اختر حفظ كصورة'); }
     function toast(m) { var t = document.getElementById('mq-toast'); if (!t) { t = document.createElement('div'); t.id = 'mq-toast'; document.body.appendChild(t); } t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 2600); }
 
@@ -841,6 +844,67 @@ var App = (function () {
         var seen = {}; rows.forEach(function (r) { for (var i = 1; i + 2 < r.length; i += 3) { var ga = r[i + 2]; if (!seen[ga] && isMarked(GA_SURAH[ga], GA_AYAH[ga])) { seen[ga] = 1; h += '<b style="top:' + ((r[0] - 27) / IMGH * 100) + '%;background:' + MCOL[markOf(GA_SURAH[ga], GA_AYAH[ga]).c || 0] + '"></b>'; break; } } });
         el.innerHTML = h;
     }
+    /* ---- ayah video: card image + recitation audio, recorded client-side (MediaRecorder) ---- */
+    var VID_MAX = 5 /* max ayahs per video: change this one number */, VID = { busy: false, blob: null, ext: 'mp4' };
+    function vidMime() {
+        if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return null;
+        var c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported(c[i])) return c[i];
+        return null;
+    }
+    function vidFrame() {
+        var src = cardDraw(), strip = 96, h = src.height + strip; if (h % 2) h++;
+        var cv = document.createElement('canvas'); cv.width = src.width; cv.height = h;
+        var c = cv.getContext('2d'); c.fillStyle = '#f8f1e1'; c.fillRect(0, 0, cv.width, h); c.drawImage(src, 0, 0);
+        c.fillStyle = '#8f8a7e'; c.textAlign = 'center'; c.direction = 'rtl'; c.font = '30px "Amiri",serif';
+        c.fillText('تلاوة: ' + RECITER_NAME() + ' · everyayah.com', cv.width / 2, src.height + 48);
+        return cv;
+    }
+    function vidProg(p, t) { var b = document.getElementById('mq-vid-p'); if (!b) return; b.style.display = p == null ? 'none' : 'block'; if (p != null) { b.firstChild.style.width = Math.round(p * 100) + '%'; } var l = document.getElementById('mq-vid-l'); if (l) l.textContent = t || ''; }
+    function vidMake() {
+        if (VID.busy) return;
+        var mime = vidMime(); if (!mime) { toast('المتصفح لا يدعم تسجيل الفيديو'); return; }
+        if (CARD.b - CARD.a + 1 > VID_MAX) { toast('الفيديو حتى ' + ar(VID_MAX) + ' آيات. قلّل المدى.'); return; }
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { toast('المتصفح لا يدعم الصوت المطلوب'); return; }
+        VID.busy = true; VID.blob = null; var ctx = new AC(); try { ctx.resume(); } catch (e) {}
+        if (!audio.paused) audio.pause();
+        var n = CARD.s, a0 = CARD.a, b0 = CARD.b, fail = function (m) { VID.busy = false; vidProg(null); try { ctx.close(); } catch (e) {} toast(m || 'تعذّر إنشاء الفيديو. تحقّق من الاتصال وحاول مرة أخرى.'); };
+        vidProg(0.02, 'جاري تحميل التلاوة…');
+        var jobs = []; for (var i = a0; i <= b0; i++) jobs.push(i);
+        Promise.all(jobs.map(function (a) {
+            return fetch(RECITERS[reciterId].ay(n, a, gaOf(n, a))).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (ab) {
+                return new Promise(function (ok, no) { var p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+            });
+        })).then(function (bufs) {
+            var dest = ctx.createMediaStreamDestination(), t = ctx.currentTime + 0.4, total = 0;
+            bufs.forEach(function (bf) { var sn = ctx.createBufferSource(); sn.buffer = bf; sn.connect(dest); sn.start(t + total); total += bf.duration; });
+            var fr = vidFrame(), c2 = fr.getContext('2d'), vs = fr.captureStream(30);
+            var st = new MediaStream(vs.getVideoTracks().concat(dest.stream.getAudioTracks()));
+            var rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 1200000, audioBitsPerSecond: 128000 }), chunks = [];
+            rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+            var tick = setInterval(function () { c2.fillStyle = (Math.floor(Date.now() / 100) % 2) ? '#f8f1e1' : '#f8f1e2'; c2.fillRect(0, 0, 2, 2); }, 100);
+            var t0 = Date.now(), dur = (total + 0.8) * 1000;
+            var pt = setInterval(function () { vidProg(Math.min(0.98, (Date.now() - t0) / dur), 'جاري إنشاء الفيديو… ' + ar(Math.max(0, Math.ceil((dur - (Date.now() - t0)) / 1000))) + ' ث'); }, 250);
+            rec.onstop = function () {
+                clearInterval(tick); clearInterval(pt); try { ctx.close(); } catch (e) {}
+                var b = new Blob(chunks, { type: mime.split(';')[0] }); VID.busy = false;
+                if (!b.size) return fail();
+                VID.blob = b; VID.ext = /mp4/.test(b.type) ? 'mp4' : 'webm'; vidProg(null);
+                var box = document.getElementById('mq-vid'); if (!box) return;
+                var u = URL.createObjectURL(b); box.dataset.u = u;
+                box.innerHTML = '<video controls playsinline src="' + u + '"></video><div class="mq-card-b"><button type="button" onclick="App.vidSave()">⬇ حفظ الفيديو</button><button type="button" onclick="App.vidShare()">↗ مشاركة الفيديو</button></div><div class="mq-card-n">' + (VID.ext === 'mp4' ? 'MP4' : 'WebM (قد لا يعمل على بعض التطبيقات)') + ' · ' + (b.size / 1048576).toFixed(1) + ' MB</div>';
+            };
+            rec.start(500);
+            setTimeout(function () { if (rec.state !== 'inactive') rec.stop(); }, dur);
+        }).catch(function () { fail(); });
+    }
+    function vidName() { return 'quran-' + CARD.s + '-' + CARD.a + (CARD.b > CARD.a ? '-' + CARD.b : '') + '.' + VID.ext; }
+    function vidSave() { if (!VID.blob) return; var u = URL.createObjectURL(VID.blob), a = document.createElement('a'); a.href = u; a.download = vidName(); document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 4000); }
+    function vidShare() {
+        if (!VID.blob) return; var f = new File([VID.blob], vidName(), { type: VID.blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function () {}); else vidSave();
+    }
+
     var GAPW = 3, FITF = 0.99;
     var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
     var IMG_ON = lsGet('mushaf.imgmode.v1', true) !== false;
@@ -853,7 +917,7 @@ var App = (function () {
             if (oldPg === state.page && np && np !== state.page) { state.page = np; lsSet('mushaf.lastpage.v1', np); }
         }
         IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
-    var APP_VERSION = 'v37';
+    var APP_VERSION = 'v38';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -1123,7 +1187,7 @@ var App = (function () {
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         dbg: { noTimer: function (v) { NOTIMER = !!v; clearTimeout(hoTimer); }, lead: function () { return leadMs; } },
-        markCur: markCur, colorCur: colorCur, goMark: goMark, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
+        markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
         goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
