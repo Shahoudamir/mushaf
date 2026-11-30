@@ -281,17 +281,31 @@ var App = (function () {
     function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+    // Update play button and highlight in place, without rebuilding the page (a rebuild reloads the image and flashes).
+    function lite() {
+        if (state.tab !== 'quran' || !state.page || !PAGES || state.page > 604) return false;
+        var fr = document.getElementById('mq-fr'); if (!fr || fr.dataset.pg !== String(state.page)) return false;
+        var b = document.querySelector('.mq-rcplay');
+        if (!!b !== !!(RECITE_ON && state.mode)) return false;
+        if (b) b.textContent = state.playing ? '❚❚' : '▶';
+        if (fr.classList.contains('mq-img')) { imgHl(); return true; }
+        var cur = RECITE_ON && state.mode && state.mode.kind === 'ayah' ? gaOf(state.mode.n, state.mode.i + 1) : 0;
+        Array.prototype.forEach.call(fr.querySelectorAll('.mq-pw.on,.mq-pend.on'), function (e) { e.classList.remove('on'); });
+        if (cur) Array.prototype.forEach.call(fr.querySelectorAll('[onclick="App.tapWord(' + cur + ')"]'), function (e) { e.classList.add('on'); });
+        return true;
+    }
+    function soft() { if (!lite()) render(); }
     // Start playback synchronously inside the tap handler: phones (esp. iPhone/Safari)
     // block play() calls that happen after the tap, which is why audio failed on mobile.
     function startPlay(m) {
         var url = modeUrl(m);
         if (audio.dataset.cur !== url) { audio.src = url; audio.dataset.cur = url; }
         audio.playbackRate = state.rate;
-        audio.play().then(function () { state.playing = true; state.audioErr = false; render(); })
+        audio.play().then(function () { state.playing = true; state.audioErr = false; soft(); })
             .catch(function () { state.playing = false; state.audioErr = true; render(); });
         state.mode = m;
         primeSpare(); preloadNext();
-        render();
+        soft();
     }
     // The spare element must get one play() inside a user tap, or iOS refuses to start it later on its own.
     function primeSpare() {
@@ -321,7 +335,9 @@ var App = (function () {
         audio.playbackRate = state.rate; state.dur = audio.duration || 0;
         var pr = audio.play(); if (pr && pr.catch) pr.catch(function () { state.playing = false; state.audioErr = true; render(); });
         state.mode = nm; state.playing = true; state.audioErr = false;
-        followPage(); render(); preloadNext();
+        var pg0 = state.page; followPage();
+        if (state.page !== pg0) render(); else soft();
+        preloadNext();
         return true;
     }
     setInterval(function () {
@@ -343,8 +359,8 @@ var App = (function () {
         startPlay({ kind: 'surah', n: n });
     }
 
-    bindA('play', function () { state.playing = true; render(); });
-    bindA('pause', function () { state.playing = false; render(); });
+    bindA('play', function () { state.playing = true; soft(); });
+    bindA('pause', function () { state.playing = false; soft(); });
     bindA('timeupdate', function () {
         state.cur = audio.currentTime;
         var r = document.getElementById('mq-seek'), t1 = document.getElementById('mq-tcur'), mm = document.getElementById('mq-mini');
@@ -382,11 +398,11 @@ var App = (function () {
         if (audio.dataset.cur !== url) {
             audio.src = url; audio.dataset.cur = url;
             audio.playbackRate = state.rate;
-            audio.play().then(function () { state.playing = true; state.audioErr = false; render(); })
+            audio.play().then(function () { state.playing = true; state.audioErr = false; soft(); })
                 .catch(function () { state.playing = false; state.audioErr = true; render(); });
         }
         preloadNext();
-        render();
+        soft();
     }
 
     function setSleep(min) {
@@ -795,6 +811,7 @@ var App = (function () {
         if (state.tab === 'quran' && state.page && PAGES) {
             fitPageLines();
             var fr = document.getElementById('mq-fr');
+            if (fr) fr.dataset.pg = String(state.page);
             if (fr && !fr.dataset.swipe) {
                 fr.dataset.swipe = '1';
                 fr.addEventListener('click', function (e) { if (state.page > 604 || (e.target.closest && e.target.closest('.mq-pw,.mq-pend,button,a,input,.mq-img'))) return; state.chrome = !state.chrome; render(); });
