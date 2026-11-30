@@ -233,7 +233,7 @@ body.day .mq-strip button { color: #7a5628; }
 .ix-page { padding-left: 34px; }
 .ix-seg { display: flex; margin: 4px auto 14px; max-width: 320px; background: rgba(120,100,80,.18); border-radius: 12px; padding: 3px; }
 .ix-seg button { flex: 1; min-height: 34px; border: 0; border-radius: 10px; background: transparent; color: inherit; font-size: 16px; }
-.ix-seg button.on { background: #fffdf9; color: #1d1710; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.ix-seg button.on { background: #fffdf9; color: #1d1710 !important; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .ix-search { margin-bottom: 12px; }
 .ix-cards { display: flex; flex-direction: column; gap: 10px; }
 .ix-card { background: rgba(255,255,255,.07); border-radius: 16px; overflow: hidden; }
@@ -258,6 +258,11 @@ body.day .ix-sub { color: #a38b6a; }
 .ix-strip button { min-height: 0 !important; height: 12.4px; width: 30px; padding: 0; border: 0; background: transparent; color: #0e7a3d !important; font-size: 11px; font-weight: 600; line-height: 12px; }
 .ix-strip.surah { top: 150px; bottom: 100px; transform: none; justify-content: space-between; }
 .ix-strip.surah button { height: auto; flex: none; } .ix-strip b { color: #0e7a3d !important; font-size: 9px; line-height: 6px; font-weight: normal; display: block; }
+body:not(.day) .ix-seg { background: rgba(255,255,255,.12); }
+body:not(.day) .ix-strip button, body:not(.day) .ix-strip b { color: #6fdc9c !important; }
+body:not(.day) .ix-pg { color: #c9b48f; }
+body:not(.day) .ix-ring .t { stroke: rgba(255,255,255,.18); } body:not(.day) .ix-ring .a { stroke: #d4af5a; }
+body:not(.day) .ix-badge.cur { background: #1f9d57 !important; }
 .mq-themebtns.col { flex-direction: column; }
 .mq-themebtns.col button { min-height: 44px; text-align: right; }
 .mq-sel { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 8px; padding: 6px 10px; border-radius: 12px; font: inherit; background: rgba(255,255,255,.07); color: inherit; border: 1px solid rgba(212,175,90,.55); }
