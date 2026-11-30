@@ -257,6 +257,9 @@ body.day .mq-pv .mq-pfoot .mq-pgrp { gap: 8px; padding: 0 10px; }
 .mq-rg { display: flex; align-items: center; gap: 8px; } .mq-rg b { font-size: 22px; color: #e8c96e; min-width: 34px; } .mq-rg button { min-width: 44px; min-height: 44px; }
 #mq-lr { display:none; position:fixed; top:0; right:14px; width:24px; height:46px; z-index:26; pointer-events:none; background:#d4af5a; clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
 #mq-lr::after { content:''; position:absolute; top:10px; left:7px; width:10px; height:10px; background:#7a5a14; clip-path:polygon(50% 0,62% 38%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 38%); }
+.mq-slist { margin-top: 14px; border: 1px solid rgba(212,175,90,.4); border-radius: 16px; overflow: hidden; }
+.mq-srow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: right; background: transparent; border: 0; border-bottom: 1px solid rgba(212,175,90,.25); color: inherit; font: inherit; padding: 14px 14px; }
+.mq-srow:last-child { border-bottom: 0; } .mq-sic { font-size: 22px; width: 30px; text-align: center; } .mq-stx { flex: 1; display: flex; flex-direction: column; } .mq-stx b { font-size: 17px; } .mq-chev { font-size: 24px; opacity: .6; }
 </style>
 </head>
 <body>
@@ -584,7 +587,7 @@ var App = (function () {
             goPage(mkPage() || (ga && PAGE_OF[ga]) || 1);
         } else if (state.last) { state.tab = 'quran'; openSurah(state.last.s); }
     }
-    function go(t) { state.tab = t; state.sel = null; window.scrollTo(0, 0); render(); }
+    function go(t) { state.tab = t; state.sub = null; state.sel = null; window.scrollTo(0, 0); render(); }
     function setFilter(f) { state.filter = f; render(); }
     function setQ(v) { state.q = v; render(); }
     function setFont(f) { state.fontSize = Math.min(48, Math.max(22, f)); lsSet('mushaf.font.v1', state.fontSize); render(); }
@@ -1108,26 +1111,39 @@ var App = (function () {
         else if (state.last) { state.tab = 'quran'; resume(); }
         else toast('لم تبدأ القراءة بعد');
     }
+    var STOR = null;
+    function sRow(sub, ic, t, v) { return '<button type="button" class="mq-srow" onclick="App.setSub(\'' + sub + '\')"><span class="mq-sic">' + ic + '</span><span class="mq-stx"><b>' + t + '</b><span class="mq-small">' + v + '</span></span><span class="mq-chev">‹</span></button>'; }
+    function setSub(x) { state.sub = x; window.scrollTo(0, 0); if (x === 'storage' && !STOR && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { STOR = e; if (state.sub === 'storage') render(); }).catch(function () {}); render(); }
     function renderSettings() {
         var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
-        var h = '<div class="mq-page"><h2 class="mq-h">الإعدادات</h2>';
-        var cp = mkPage() || (state.last && PAGES && PAGE_OF[gaOf(state.last.s, state.last.a)]) || null;
-        h += '<div class="mq-card"><div class="mq-small">متابعة القراءة</div><button type="button" class="mq-resume" onclick="App.continueReading()"><b>↩ متابعة من حيث وصلت</b><span class="mq-small">' + (cp ? 'صفحة ' + ar(cp) : (state.last ? 'سورة ' + SURAHS[state.last.s - 1].name + ' · آية ' + ar(state.last.a) : 'لم تبدأ بعد')) + (state.last && cp && PAGE_OF[gaOf(state.last.s, state.last.a)] === cp ? ' · ' + SURAHS[state.last.s - 1].name + ' آية ' + ar(state.last.a) : '') + '</span></button>';
-        if (state.marks.length) h += '<div class="mq-small" style="margin-top:10px">علاماتك</div>' + state.marks.map(function (m) { return '<button type="button" class="mq-resume" style="margin-top:6px" onclick="App.goMark(' + m.s + ',' + m.a + ')"><span class="mq-small"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + MCOL[m.c || 0] + '"></i>' + SURAHS[m.s - 1].name + ' · آية ' + ar(m.a) + '</span></button>'; }).join('');
-        h += '</div>';
-        var dayOn = document.body.classList.contains('day'); h += '<div class="mq-card"><div class="mq-small">المظهر</div><div class="mq-themebtns"><button type="button" class="' + (dayOn ? '' : 'on') + '" onclick="App.setTheme(\'night\')">ليلي</button><button type="button" class="' + (dayOn ? 'on' : '') + '" onclick="App.setTheme(\'day\')">نهاري</button></div></div>';
-        h += '<div class="mq-card"><div class="mq-small">القارئ</div><div class="mq-themebtns"><button type="button" class="' + (reciterId === 'alafasy' ? 'on' : '') + '" onclick="App.setReciter(\'alafasy\')">العفاسي</button><button type="button" class="' + (reciterId === 'shuraim' ? 'on' : '') + '" onclick="App.setReciter(\'shuraim\')">الشريم</button></div></div>';
-        h += '<div class="mq-card"><div class="mq-small">حجم الخط في عرض الصفحة</div><div class="mq-cardtext" style="font-size:18px">ثابت: ' + (pageBaseSize.v ? ar(Math.round(pageBaseSize.v * 10) / 10) : '') + ' px</div></div>';
-        h += '<div class="mq-card"><div class="mq-small">عرض الصفحة</div><div class="mq-themebtns"><button type="button" class="' + (IMG_ON ? 'on' : '') + '" onclick="App.setImg(true)">صور المصحف</button><button type="button" class="' + (IMG_ON ? '' : 'on') + '" onclick="App.setImg(false)">نص</button></div></div>';
-        h += '<div class="mq-card"><div class="mq-small">الإصدار</div><div class="mq-cardtext" style="font-size:18px">' + APP_VERSION + '</div></div>';
-        h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
+        var dayOn = document.body.classList.contains('day'), sub = state.sub, h = '<div class="mq-page">';
+        var TT = { view: 'المصحف والعرض', font: 'حجم الخط', reciter: 'القارئ', theme: 'المظهر', storage: 'التخزين والعمل دون إنترنت', about: 'حول التطبيق' };
+        if (sub && TT[sub]) {
+            h += '<div class="mq-bar"><button type="button" class="mq-ghost" onclick="App.setSub(null)">‹ الإعدادات</button></div><h2 class="mq-h">' + TT[sub] + '</h2>';
+            if (sub === 'view') h += '<div class="mq-card"><div class="mq-small">عرض الصفحة</div><div class="mq-themebtns"><button type="button" class="' + (IMG_ON ? 'on' : '') + '" onclick="App.setImg(true)">صور المصحف</button><button type="button" class="' + (IMG_ON ? '' : 'on') + '" onclick="App.setImg(false)">نص</button></div><p class="mq-note">صور المصحف: صفحات المصحف المطبوع كما هي. نص: النص بخط المصحف العثماني. يمكنك التبديل أيضاً من زر «عرض النص / عرض الصور» أسفل الصفحة.</p></div>';
+            if (sub === 'font') h += '<div class="mq-card"><div class="mq-small">حجم الخط في قراءة السورة</div><div class="mq-fs" style="margin-top:8px"><button type="button" onclick="App.setFont(App.state.fontSize-2)">أ-</button><span class="mq-cardtext" style="font-size:20px;margin:0 14px">' + ar(state.fontSize) + '</span><button type="button" onclick="App.setFont(App.state.fontSize+2)">أ+</button></div><p class="mq-note">عرض الصفحة (نص) يملأ عرض الشاشة تلقائياً بحجم ثابت ليبقى شكل الصفحة كالمصحف المطبوع.</p></div>';
+            if (sub === 'reciter') h += '<div class="mq-card"><div class="mq-small">القارئ</div><div class="mq-themebtns"><button type="button" class="' + (reciterId === 'alafasy' ? 'on' : '') + '" onclick="App.setReciter(\'alafasy\')">العفاسي</button><button type="button" class="' + (reciterId === 'shuraim' ? 'on' : '') + '" onclick="App.setReciter(\'shuraim\')">الشريم</button></div></div>';
+            if (sub === 'theme') h += '<div class="mq-card"><div class="mq-small">المظهر</div><div class="mq-themebtns"><button type="button" class="' + (dayOn ? '' : 'on') + '" onclick="App.setTheme(\'night\')">ليلي</button><button type="button" class="' + (dayOn ? 'on' : '') + '" onclick="App.setTheme(\'day\')">نهاري</button></div></div>';
+            if (sub === 'storage') h += '<div class="mq-card"><div class="mq-small">المساحة المستخدمة على هذا الجهاز</div><div class="mq-cardtext" style="font-size:18px">' + (STOR && STOR.usage != null ? ar((STOR.usage / 1048576).toFixed(1)) + ' م.ب' : '…') + '</div><p class="mq-note">النص والفهارس تُحفظ بعد أول تحميل فيعمل المصحف دون إنترنت. صور الصفحات تُحفظ عند فتحها. التلاوة تحتاج إنترنت. علاماتك ومكان وصولك محفوظة على جهازك فقط.</p></div>';
+            if (sub === 'about') {
+                h += '<div class="mq-card"><div class="mq-small">الإصدار</div><div class="mq-cardtext" style="font-size:18px">' + APP_VERSION + '</div></div>';
+                h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
             '<li>لا يجمع التطبيق أي بيانات ولا يطلب تسجيل دخول.</li>' +
             '<li>المحفوظات لا تُرسل إلى أي مكان وتبقى على جهازك.</li>' +
             '<li>لا توجد مفاتيح أو كلمات مرور داخل التطبيق.</li>' +
             '<li>النص القرآني مضمَّن داخل التطبيق ويعمل دون إنترنت بعد أول تحميل.</li>' +
             '<li>فحص سلامة النص: ' + integ + '</li></ul></div>';
-        h += '<div class="mq-card"><div class="mq-small">المصادر</div>' +
+                h += '<div class="mq-card"><div class="mq-small">المصادر</div>' +
             '<p class="mq-note">النص: نسخة العثماني من AlQuran Cloud / Tanzil (CC BY 3.0). ترتيب الصفحات والسطور (٦٠٤ صفحات، ١٥ سطراً): بيانات quran.com العامة المأخوذة من المصحف الرقمي لمجمع الملك فهد، وهي متاحة للعموم دون رخصة إعادة نشر صريحة. الصوت: الشيخ مشاري العفاسي والشيخ سعود الشريم عبر mp3quran.net وIslamic Network وEveryAyah. خط المصحف: KFGQPC HAFS Uthmanic Script من مجمع الملك فهد لطباعة المصحف الشريف، يُستخدم كما هو دون تعديل وفق رخصته المجانية. خط الواجهة: Amiri (رخصة الخط المفتوح OFL).</p></div>';
+            }
+            return h + '</div>';
+        }
+        h += '<h2 class="mq-h">الإعدادات</h2>';
+        var cp = mkPage() || (state.last && PAGES && PAGE_OF[gaOf(state.last.s, state.last.a)]) || null;
+        h += '<div class="mq-card"><div class="mq-small">متابعة القراءة</div><button type="button" class="mq-resume" onclick="App.continueReading()"><b>↩ متابعة من حيث وصلت</b><span class="mq-small">' + (cp ? 'صفحة ' + ar(cp) : (state.last ? 'سورة ' + SURAHS[state.last.s - 1].name + ' · آية ' + ar(state.last.a) : 'لم تبدأ بعد')) + (state.last && cp && PAGE_OF[gaOf(state.last.s, state.last.a)] === cp ? ' · ' + SURAHS[state.last.s - 1].name + ' آية ' + ar(state.last.a) : '') + '</span></button>';
+        if (state.marks.length) h += '<div class="mq-small" style="margin-top:10px">علاماتك</div>' + state.marks.map(function (m) { return '<button type="button" class="mq-resume" style="margin-top:6px" onclick="App.goMark(' + m.s + ',' + m.a + ')"><span class="mq-small"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + MCOL[m.c || 0] + '"></i>' + SURAHS[m.s - 1].name + ' · آية ' + ar(m.a) + '</span></button>'; }).join('');
+        h += '</div>';
+        h += '<div class="mq-slist">' + sRow('view', '📖', 'المصحف والعرض', IMG_ON ? 'صور المصحف' : 'نص') + sRow('font', '🔠', 'حجم الخط', ar(state.fontSize)) + sRow('reciter', '🎙', 'القارئ', RECITER_NAME()) + sRow('theme', '🌓', 'المظهر', dayOn ? 'نهاري' : 'ليلي') + sRow('storage', '💾', 'التخزين والعمل دون إنترنت', '') + sRow('about', 'ℹ️', 'حول التطبيق', APP_VERSION) + '</div>';
         h += '</div>';
         return h;
     }
@@ -1232,7 +1248,7 @@ var App = (function () {
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         dbg: { noTimer: function (v) { NOTIMER = !!v; clearTimeout(hoTimer); }, lead: function () { return leadMs; } },
-        continueReading: continueReading, mkCommit: mkCommit, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
+        setSub: setSub, continueReading: continueReading, mkCommit: mkCommit, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
         goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
