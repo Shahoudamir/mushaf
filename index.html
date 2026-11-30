@@ -632,7 +632,15 @@ var App = (function () {
     var GAPW = 3, FITF = 0.99;
     var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
     var IMG_ON = lsGet('mushaf.imgmode.v1', true) !== false;
-    function setImg(on) { IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
+    setTimeout(loadImgMap, 0);
+    function setImg(on) {
+        // Keep the playing ayah on screen: the two layouts break pages differently on a few pages.
+        if (state.page && state.page <= 604 && state.mode && state.mode.kind === 'ayah' && RECITE_ON) {
+            var ga = gaOf(state.mode.n, state.mode.i + 1), oldPg = (IMG_ON && IMG_PAGE_OF[ga]) ? IMG_PAGE_OF[ga] : PAGE_OF[ga];
+            var np = (!!on && IMG_PAGE_OF[ga]) ? IMG_PAGE_OF[ga] : PAGE_OF[ga];
+            if (oldPg === state.page && np && np !== state.page) { state.page = np; lsSet('mushaf.lastpage.v1', np); }
+        }
+        IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
     var APP_VERSION = 'v36';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
