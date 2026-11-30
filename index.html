@@ -148,7 +148,7 @@ body { background: #0b3d2e; }
 .mq-pbanner::before { right: 9px; }
 .mq-pbanner::after { left: 9px; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
-.mq-imgwrap { position: relative; flex: 0 0 auto; }
+.mq-imgwrap { position: relative; flex: 0 0 auto; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .mq-imgwrap .mq-pimg { width: 100%; height: 100%; max-width: none; max-height: none; display: block; }
 .mq-hl { position: absolute; inset: 0; pointer-events: none; }
 .mq-hl i { position: absolute; background: rgba(224,170,40,.38); border-radius: 6px; box-shadow: 0 0 0 1px rgba(190,140,20,.5); }
@@ -470,7 +470,7 @@ var App = (function () {
         hl.innerHTML = h;
     }
     function imgTap(ev) {
-        if (!IMGMAP) return;
+        if (!IMGMAP) { var cx = ev.clientX, cy = ev.clientY; loadImgMap.busy = false; fetch('imgmap.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) { IMGMAP = m; Object.keys(m).forEach(function (p) { m[p].forEach(function (r) { for (var i = 1; i + 2 < r.length; i += 3) { var ga = r[i + 2]; if (!IMG_PAGE_OF[ga]) IMG_PAGE_OF[ga] = +p; } }); }); imgTap({ clientX: cx, clientY: cy }); }).catch(function () {}); return; }
         var wrap = document.getElementById('mq-imgwrap'); if (!wrap) return;
         var rc = wrap.getBoundingClientRect();
         var x = (ev.clientX - rc.left) / rc.width * IMGW, y = (ev.clientY - rc.top) / rc.height * IMGH;
@@ -479,7 +479,7 @@ var App = (function () {
         if (!best || bd > 34) return;
         var seg = null, sd = 1e9;
         for (var i = 1; i + 2 < best.length; i += 3) { var dx = x > best[i] ? x - best[i] : x < best[i + 1] ? best[i + 1] - x : 0; if (dx < sd) { sd = dx; seg = best[i + 2]; } }
-        if (seg && sd < 40) tapWord(seg);
+        if (seg && sd < 40) { if (!RECITE_ON) setRecite(true); tapWord(seg); }
     }
     var IMG_R = 1116 / 678, IMG_STRETCH = 1.10;
     function fitImg() {
@@ -560,7 +560,7 @@ var App = (function () {
     var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
     var IMG_ON = lsGet('mushaf.imgmode.v1', true) !== false;
     function setImg(on) { IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
-    var APP_VERSION = 'v33';
+    var APP_VERSION = 'v34';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);

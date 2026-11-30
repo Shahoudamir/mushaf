@@ -1,4 +1,4 @@
-var CACHE = 'mushaf-v33';
+var CACHE = 'mushaf-v34';
 var SHELL = [
     './',
     'index.html',
@@ -31,6 +31,15 @@ self.addEventListener('fetch', function (e) {
     if (e.request.method !== 'GET') return;
     // Audio streams from CDNs: network only, never cached (too large, and range requests).
     if (url.origin !== location.origin) return;
+    // Code and data files: network first so updates reach phones at once; cache only when offline.
+    var fresh = /(\/|index\.html|imgmap\.json|pages\.json|quran\.json)$/.test(url.pathname);
+    if (fresh) {
+        e.respondWith(fetch(new Request(e.request.url, { cache: 'no-cache' })).then(function (res) {
+            if (res && res.ok) { var cp = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); }
+            return res;
+        }).catch(function () { return caches.match(e.request).then(function (h) { return h || caches.match('index.html'); }); }));
+        return;
+    }
     // App shell: cache first, fall back to network and cache the fresh copy.
     e.respondWith(
         caches.match(e.request).then(function (hit) {
