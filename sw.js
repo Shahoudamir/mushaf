@@ -1,4 +1,4 @@
-var CACHE = 'mushaf-v39';
+var CACHE = 'mushaf-v40';
 var SHELL = [
     './',
     'index.html',
@@ -21,11 +21,13 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
     e.waitUntil(
         caches.keys().then(function (keys) {
-            return Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+            return Promise.all(keys.map(function (k) { return (k === CACHE || k === 'mq-audio') ? null : caches.delete(k); }));
         }).then(function () { return self.clients.claim(); })
     );
 });
 
+var PAGE_CAP = 120;
+function trimPages(c) { return c.keys().then(function (ks) { var pg = ks.filter(function (k) { return /\/pages\//.test(k.url); }); return Promise.all(pg.slice(0, Math.max(0, pg.length - PAGE_CAP)).map(function (k) { return c.delete(k); })); }); }
 self.addEventListener('fetch', function (e) {
     var url = new URL(e.request.url);
     if (e.request.method !== 'GET') return;
@@ -43,10 +45,11 @@ self.addEventListener('fetch', function (e) {
     // App shell: cache first, fall back to network and cache the fresh copy.
     e.respondWith(
         caches.match(e.request).then(function (hit) {
-            return hit || fetch(e.request).then(function (res) {
+            if (hit) { if (/\/pages\//.test(e.request.url)) { var h2 = hit.clone(); caches.open(CACHE).then(function (c) { c.delete(e.request).then(function () { c.put(e.request, h2); }); }); } return hit; }
+            return fetch(e.request).then(function (res) {
                 if (res && res.ok) {
                     var copy = res.clone();
-                    caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+                    caches.open(CACHE).then(function (c) { return c.put(e.request, copy).then(function () { return /\/pages\//.test(e.request.url) ? trimPages(c) : null; }); });
                 }
                 return res;
             });

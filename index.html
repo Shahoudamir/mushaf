@@ -219,6 +219,20 @@ body.day .mq-pv .mq-pfoot .mq-pgrp { display: flex; align-items: center; gap: 16
 body.day .mq-pv .mq-pfoot .mq-pnav { width: 32px; height: 32px; flex: 0 0 32px; border: 1.5px solid #946d44; box-shadow: inset 0 0 0 2px #fffcf7, inset 0 0 0 3px #d4b394; font-family: system-ui, -apple-system, sans-serif; }
 body.day .mq-pv .mq-pfoot .mq-pnum { font-family: system-ui, -apple-system, sans-serif; border: 0; color: #030000; padding: 0; order: 1; font-size: 18px; background: none; }
 body.day .mq-pv .mq-pfoot .mq-hz { color: #030000; order: 2; opacity: 1; }
+.mq-themebtns.col { flex-direction: column; }
+.mq-themebtns.col button { min-height: 44px; text-align: right; }
+.mq-sel { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 8px; padding: 6px 10px; border-radius: 12px; font: inherit; background: rgba(255,255,255,.07); color: inherit; border: 1px solid rgba(212,175,90,.55); }
+.mq-sel option { color: #000; }
+body.day .mq-sel { background: #f0e4d6; border-color: #c5ab92; color: #030000; }
+.mq-rrow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(212,175,90,.25); }
+.mq-rrow:first-child { border-top: 0; }
+.mq-rmain { flex: 1; min-height: 44px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+.mq-rn { font-size: 17px; } .mq-rs { font-size: 13px; color: #b5cbbf; }
+body.day .mq-rs { color: #6f5b43; }
+.mq-rchk { color: #2fbf71; font-size: 22px; }
+.mq-dlb { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(212,175,90,.7); background: transparent; color: inherit; font-size: 20px; padding: 0; }
+.mq-dlb.on { background: var(--gold); color: #0b3d2e; }
+.mq-dlrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid rgba(212,175,90,.25); font-size: 15px; }
 .mq-themebtns { display: flex; gap: 8px; margin-top: 8px; }
 .mq-themebtns button { flex: 1; }
 .mq-themebtns button { background: rgba(255,255,255,.07); border: 1px solid rgba(212,175,90,.55); border-radius: 22px; padding: 4px 16px; }
@@ -268,11 +282,19 @@ body.day .mq-pv .mq-pfoot .mq-pgrp { gap: 8px; padding: 0 10px; }
 <script>
 var App = (function () {
     var SURAHS = null, BIS = '';
+    function EA(f) { return function (s, a) { return 'https://everyayah.com/data/' + f + '/' + pad(s) + pad(a) + '.mp3'; }; }
     var RECITERS = {
         alafasy: { name: 'الشيخ مشاري راشد العفاسي', sd: 'mishary-alafasy', ay: function (s, a, g) { return 'https://everyayah.com/data/Alafasy_128kbps/' + pad(s) + pad(a) + '.mp3'; } },
-        shuraim: { name: 'الشيخ سعود الشريم', sd: 'saud-shuraim', ay: function (s, a, g) { return 'https://everyayah.com/data/Saood_ash-Shuraym_128kbps/' + pad(s) + pad(a) + '.mp3'; } }
+        shuraim: { name: 'الشيخ سعود الشريم', sd: 'saud-shuraim', ay: function (s, a, g) { return 'https://everyayah.com/data/Saood_ash-Shuraym_128kbps/' + pad(s) + pad(a) + '.mp3'; } },
+        alijaber: { name: 'الشيخ علي جابر', sd: null, ay: EA('Ali_Jaber_64kbps') },
+        basit_m: { name: 'الشيخ عبد الباسط عبد الصمد (مرتّل)', sd: null, ay: EA('Abdul_Basit_Murattal_192kbps') },
+        basit_j: { name: 'الشيخ عبد الباسط عبد الصمد (مجوّد)', sd: null, ay: EA('Abdul_Basit_Mujawwad_128kbps') },
+        sudais: { name: 'الشيخ عبد الرحمن السديس', sd: null, ay: EA('Abdurrahmaan_As-Sudais_192kbps') },
+        ghamdi: { name: 'الشيخ سعد الغامدي', sd: null, note: 'جودة الصوت منخفضة', ay: EA('Ghamadi_40kbps') },
+        hudhaify: { name: 'الشيخ علي الحذيفي', sd: null, ay: EA('Hudhaify_128kbps') },
+        maher: { name: 'الشيخ ماهر المعيقلي', sd: null, ay: EA('MaherAlMuaiqly128kbps') }
     };
-    var reciterId = (function () { try { var v = JSON.parse(localStorage.getItem('mq-reciter')); return RECITERS[v] ? v : 'alafasy'; } catch (e) { return 'alafasy'; } })();
+    var reciterId = (function () { try { var v = JSON.parse(localStorage.getItem('mq-reciter')); return RECITERS[v] ? v : 'shuraim'; } catch (e) { return 'shuraim'; } })();
     function RECITER_NAME() { return RECITERS[reciterId].name; }
     var EXPECTED_HASH = '7324605212be6c9a4fe5370aaa1d458556656266289e1ce2f1bd7c4767007f79';
     var PAGES = null, PAGE_OF = {}, GA_SURAH = [], GA_AYAH = [];
@@ -310,6 +332,92 @@ var App = (function () {
     function parseNum(v) { return parseInt(String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10) || 0; }
     function fmt(t) { if (!isFinite(t)) t = 0; var m = Math.floor(t / 60), s = Math.floor(t % 60); return ar(m + ':' + String(s).padStart(2, '0')); }
     function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function smode(n) { return (RECITERS[reciterId].sd && !isDl(reciterId, n)) ? { kind: 'surah', n: n } : { kind: 'ayah', n: n, i: 0 }; }
+    var DLK = 'mq-audio', DL = (function () { try { return JSON.parse(localStorage.getItem('mq-dl')) || {}; } catch (e) { return {}; } })();
+    function isDl(rid, n) { return DL[rid + ':' + n] != null; }
+    function hasDl() { for (var k in DL) return true; return false; }
+    function audioCached(url, cb) {
+        if (!window.caches || !hasDl()) { cb(null); return; }
+        caches.open(DLK).then(function (c) { return c.match(url); }).then(function (r) { return r ? r.blob() : null; }).then(cb, function () { cb(null); });
+    }
+    function mb(b) { return ar((b / 1048576).toFixed(1)).replace('.', '٫') + ' م.ب'; }
+    var DLJ = { rid: null, k: 0, prog: '', cancel: false, msg: {} }, DLSZ = { alafasy: 1647, shuraim: 1005, alijaber: 698, basit_m: 2547, basit_j: 3229, sudais: 1733, ghamdi: 420, hudhaify: 1647, maher: 1167 }, IMGINFO = null;
+    function dlUrls(rid, n) { var o = []; for (var a = 1; a <= SURAHS[n - 1].c; a++) o.push(RECITERS[rid].ay(n, a)); return o; }
+    function dlCount(rid) { var c = 0; for (var n = 1; n <= 114; n++) if (isDl(rid, n)) c++; return c; }
+    function dlBytes(rid) { var t = 0; for (var n = 1; n <= 114; n++) if (isDl(rid, n)) t += DL[rid + ':' + n]; return t; }
+    function gb(m) { return m >= 1024 ? ar((m / 1024).toFixed(1)).replace('.', '٫') + ' ج.ب' : ar(Math.round(m)) + ' م.ب'; }
+    function refreshStor() { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { STOR = e; render(); }, function () { render(); }); else render(); }
+    function dlSurah(rid, n, cache) {
+        var urls = dlUrls(rid, n), tot = 0, i = 0;
+        function one() {
+            if (i >= urls.length) return Promise.resolve();
+            if (DLJ.cancel) return Promise.reject('cancel');
+            var u = urls[i++];
+            return cache.match(u).then(function (hit) {
+                if (hit) return hit.blob().then(function (b) { tot += b.size; });
+                return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { tot += b.size; return cache.put(u, new Response(b, { headers: { 'content-type': 'audio/mpeg' } })); });
+            }).then(one);
+        }
+        return Promise.all([one(), one(), one()]).then(function () { DL[rid + ':' + n] = tot; lsSet('mq-dl', DL); });
+    }
+    function dlReciter(rid) {
+        if (DLJ.rid || !window.caches) { if (!window.caches) toast('المتصفح لا يدعم التخزين دون إنترنت'); return; }
+        var left = (1 - dlCount(rid) / 114) * DLSZ[rid];
+        var go = function () {
+            DLJ.rid = rid; DLJ.cancel = false; DLJ.msg[rid] = '';
+            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (ok) { DLJ.persist = ok; }, function () {});
+            caches.open(DLK).then(function (cache) {
+                var n = 0;
+                function next() {
+                    n++; while (n <= 114 && isDl(rid, n)) n++;
+                    if (n > 114) return Promise.resolve();
+                    DLJ.prog = rid; DLJ.k = dlCount(rid); soft();
+                    return dlSurah(rid, n, cache).then(function () { DLJ.k = dlCount(rid); soft(); return next(); });
+                }
+                return next();
+            }).then(function () { DLJ.msg[rid] = 'تم التنزيل'; }, function (e) { DLJ.msg[rid] = e === 'cancel' ? 'أُوقف التنزيل. يمكنك المتابعة لاحقاً.' : 'توقف التنزيل (اتصال أو مساحة). يمكنك المتابعة.'; })
+                .then(function () { DLJ.rid = null; refreshStor(); });
+            render();
+        };
+        var run = function (quota) {
+            if (quota && quota < left * 1048576 * 1.05 && !confirm('المساحة المتاحة للتطبيق (' + gb(quota / 1048576) + ') أقل من الحجم المقدَّر (' + gb(left) + '). قد يتوقف التنزيل. المتابعة؟')) return;
+            if (!confirm('تنزيل تلاوة ' + RECITERS[rid].name + ' كاملة: حوالي ' + gb(left) + ' على هذا الجهاز. المتابعة؟')) return;
+            go();
+        };
+        if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { run(e.quota ? e.quota - (e.usage || 0) : 0); }, function () { run(0); }); else run(0);
+    }
+    function dlCancel() { DLJ.cancel = true; }
+    function dlRemove(rid) {
+        if (DLJ.rid === rid) return;
+        if (!confirm('حذف تلاوة ' + RECITERS[rid].name + ' المنزّلة من هذا الجهاز؟')) return;
+        var pre = RECITERS[rid].ay(1, 1).slice(0, -10);
+        for (var n = 1; n <= 114; n++) delete DL[rid + ':' + n]; lsSet('mq-dl', DL); DLJ.msg[rid] = '';
+        if (!window.caches) { render(); return; }
+        caches.open(DLK).then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.url.indexOf(pre) === 0; }).map(function (k) { return c.delete(k); })); }); }).then(refreshStor, refreshStor);
+    }
+    function recRow(k) {
+        var r = RECITERS[k], c = dlCount(k), busy = DLJ.rid === k, full = c === 114, sub;
+        if (busy) sub = 'جارٍ التنزيل: سورة ' + ar(Math.min(114, DLJ.k + 1)) + ' من ١١٤';
+        else if (full) sub = 'منزّلة · ' + mb(dlBytes(k));
+        else if (c) sub = 'تنزيل جزئي ' + ar(c) + '/١١٤ · ' + mb(dlBytes(k));
+        else sub = 'تُبث عند التشغيل · الحجم ≈ ' + gb(DLSZ[k]);
+        if (!busy && DLJ.msg[k]) sub += ' · ' + DLJ.msg[k];
+        var ic = busy ? '<button type="button" class="mq-dlb on" onclick="App.dlCancel()" aria-label="إيقاف">✕</button>' : full ? '<button type="button" class="mq-dlb on" onclick="App.dlRemove(\'' + k + '\')" aria-label="حذف التنزيل">✓</button>' : '<button type="button" class="mq-dlb" onclick="App.dlReciter(\'' + k + '\')" aria-label="تنزيل">↓</button>';
+        return '<div class="mq-rrow"><div class="mq-rmain" onclick="App.setReciter(\'' + k + '\')"><div class="mq-rn">' + esc(r.name) + '</div><div class="mq-rs">' + sub + (r.note ? ' · ' + r.note : '') + '</div></div>' + (reciterId === k ? '<span class="mq-rchk">✓</span>' : '') + ic + '</div>';
+    }
+    function renderDl() {
+        var h = '<div class="mq-card"><div class="mq-small">التلاوات المنزّلة</div>', any = false, tot = 0;
+        Object.keys(RECITERS).forEach(function (k) { var c = dlCount(k); if (!c) return; any = true; tot += dlBytes(k); h += '<div class="mq-dlrow"><span>' + esc(RECITERS[k].name) + ' · ' + (c === 114 ? 'كاملة' : ar(c) + '/١١٤ سورة') + ' · ' + mb(dlBytes(k)) + '</span><button type="button" class="mq-ghost" onclick="App.dlRemove(\'' + k + '\')">حذف</button></div>'; });
+        h += any ? '<div class="mq-dlrow"><span>المجموع ' + mb(tot) + '</span></div>' : '<p class="mq-note">لا توجد تلاوات منزّلة. التلاوة تُبث عند التشغيل ولا تُحفظ تلقائياً. للتنزيل: الإعدادات ‹ القارئ.</p>';
+        h += '<p class="mq-note">قد يحذف المتصفح بيانات المواقع عند امتلاء مساحة الجهاز' + (DLJ.persist === false ? ' (لم يمنح المتصفح حماية دائمة للتخزين)' : '') + '. إن اختفى تنزيل أعد تنزيله.</p></div>';
+        var ii = IMGINFO; h += '<div class="mq-card"><div class="mq-small">صور الصفحات المحفوظة</div><div class="mq-cardtext" style="font-size:18px">' + (ii ? ar(ii.n) + ' صفحة · ' + mb(ii.b) : '…') + '</div><p class="mq-note">تُحفظ الصفحات التي تفتحها فقط، وبحدّ أقصى ١٢٠ صفحة (الأقدم يُحذف أولاً). التطبيق نفسه (النص والخطوط) ≈ ' + (ii ? mb(ii.shell) : '…') + '.</p><button type="button" class="mq-ghost" onclick="App.clearImgs()">مسح صور الصفحات المحفوظة</button><p class="mq-note">صور وفيديوهات البطاقات تُصنع في الذاكرة المؤقتة فقط ولا يحفظ التطبيق منها شيئاً. الملف الذي تحفظه أنت في الصور أو الملفات يبقى عندك.</p></div>';
+        return h;
+    }
+    function imgScan() {
+        if (!window.caches) return; caches.open(CACHE_NAME()).then(function (c) { return c.keys().then(function (ks) { var n = 0, b = 0, sh = 0; return Promise.all(ks.map(function (k) { return c.match(k).then(function (r) { return r ? r.blob() : null; }).then(function (bl) { var z = bl ? bl.size : 0; if (/\/pages\//.test(k.url)) { n++; b += z; } else sh += z; }); })).then(function () { IMGINFO = { n: n, b: b, shell: sh }; if (state.sub === 'storage') render(); }); }); }).catch(function () {});
+    }
+    function CACHE_NAME() { return 'mushaf-' + APP_VERSION; }
+    function clearImgs() { if (!window.caches) return; caches.open(CACHE_NAME()).then(function (c) { return c.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return /\/pages\//.test(k.url); }).map(function (k) { return c.delete(k); })); }); }).then(function () { IMGINFO = null; imgScan(); refreshStor(); toast('تم مسح صور الصفحات'); }); }
     function modeUrl(m) { return m.kind === 'surah' ? surahUrl(m.n) : ayahUrl(SURAHS[m.n - 1].g + m.i, m.n, m.i + 1); }
     function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -331,11 +439,17 @@ var App = (function () {
     // Start playback synchronously inside the tap handler: phones (esp. iPhone/Safari)
     // block play() calls that happen after the tap, which is why audio failed on mobile.
     function startPlay(m) {
-        var url = modeUrl(m);
-        if (audio.dataset.cur !== url) { audio.src = url; audio.dataset.cur = url; }
-        audio.playbackRate = state.rate;
-        audio.play().then(function () { state.playing = true; state.audioErr = false; soft(); })
-            .catch(function () { state.playing = false; state.audioErr = true; render(); });
+        var url = modeUrl(m), go = function () {
+            audio.playbackRate = state.rate;
+            audio.play().then(function () { state.playing = true; state.audioErr = false; soft(); })
+                .catch(function () { state.playing = false; state.audioErr = true; render(); });
+        };
+        if (audio.dataset.cur !== url) {
+            audio.dataset.cur = url;
+            if (audio.__blob) { try { URL.revokeObjectURL(audio.__blob); } catch (e) {} audio.__blob = null; }
+            if (hasDl()) audioCached(url, function (bl) { if (audio.dataset.cur !== url) return; if (bl) audio.__blob = URL.createObjectURL(bl); audio.src = audio.__blob || url; go(); });
+            else { audio.src = url; go(); }
+        } else go();
         state.mode = m;
         setMeta(); primeSpare(); preloadNext();
         soft();
@@ -365,6 +479,9 @@ var App = (function () {
         el.__ready = false;
         var stale = function () { return el.dataset.cur !== url; };
         var finish = function (src) { if (stale()) { if (done) done(); return; } el.src = src; try { el.load(); } catch (e) {} el.__ready = true; if (done) done(); };
+        if (hasDl()) { audioCached(url, function (bl) { if (stale()) { if (done) done(); return; } if (bl) { el.__blob = URL.createObjectURL(bl); finish(el.__blob); } else netFill(); }); return; }
+        netFill();
+        function netFill() {
         if (window.fetch && window.AbortController) {
             var ab = new AbortController(); el.__ab = ab;
             fetch(url, { signal: ab.signal }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) {
@@ -372,6 +489,7 @@ var App = (function () {
                 el.__blob = URL.createObjectURL(bl); finish(el.__blob);
             }).catch(function () { finish(url); });
         } else finish(url);
+        }
     }
     function preloadNext() {
         if (Q.some(function (e) { return e.__priming; })) return;
@@ -448,11 +566,11 @@ var App = (function () {
                 .catch(function () { state.audioErr = true; render(); });
         } else audio.pause();
     }
-    function playSurah(n) { startPlay({ kind: 'surah', n: n }); state.tab = 'listen'; render(); }
+    function playSurah(n) { startPlay(smode(n)); state.tab = 'listen'; render(); }
     function step(d) {
         if (!state.mode) return;
         var n = Math.min(114, Math.max(1, state.mode.n + d));
-        startPlay({ kind: 'surah', n: n });
+        startPlay(smode(n));
     }
 
     bindA('play', function () { state.playing = true; try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {} soft(); });
@@ -482,7 +600,7 @@ var App = (function () {
             else if (state.repeat) { state.mode = { kind: 'ayah', n: mode.n, i: 0 }; effectPlay(); }
             else { state.playing = false; render(); }
         } else if (state.repeat) { audio.currentTime = 0; audio.play(); }
-        else if (mode.n < 114) { state.mode = { kind: 'surah', n: mode.n + 1 }; effectPlay(); }
+        else if (mode.n < 114) { state.mode = smode(mode.n + 1); effectPlay(); }
         else { state.playing = false; render(); }
     });
     bindA('error', function () { state.playing = false; state.audioErr = true; render(); });
@@ -956,7 +1074,7 @@ var App = (function () {
             if (oldPg === state.page && np && np !== state.page) { state.page = np; lsSet('mushaf.lastpage.v1', np); }
         }
         IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
-    var APP_VERSION = 'v39';
+    var APP_VERSION = 'v40';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -1081,7 +1199,7 @@ var App = (function () {
                 '<button type="button" onclick="App.setRate()">السرعة ' + ar(state.rate) + '×</button>' +
                 '<button type="button" class="' + (state.sleepAt ? 'on' : '') + '" onclick="App.setSleep(30)">' + (state.sleepAt ? '☾ ٣٠ د (إلغاء)' : '☾ مؤقت ٣٠ د') + '</button></div>';
             h += '<div class="mq-tools">' +
-                '<a class="mq-btn" href="' + surahUrl(nowS.n) + '" target="_blank" rel="noopener noreferrer" download>⬇ تنزيل السورة</a>' +
+                (RECITERS[reciterId].sd ? '<a class="mq-btn" href="' + surahUrl(nowS.n) + '" target="_blank" rel="noopener noreferrer" download>⬇ تنزيل السورة</a>' : '') +
                 '<button type="button" onclick="App.openSurahTab(' + nowS.n + ')">قراءة</button></div>';
         }
         h += '<div class="mq-picker"><div class="mq-small">اختر سورة</div><div class="mq-grid">' + SURAHS.map(function (s) {
@@ -1121,7 +1239,7 @@ var App = (function () {
     }
     var STOR = null;
     function sRow(sub, ic, t, v) { return '<button type="button" class="mq-srow" onclick="App.setSub(\'' + sub + '\')"><span class="mq-sic">' + ic + '</span><span class="mq-stx"><b>' + t + '</b><span class="mq-small">' + v + '</span></span><span class="mq-chev">‹</span></button>'; }
-    function setSub(x) { state.sub = x; window.scrollTo(0, 0); if (x === 'storage' && !STOR && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { STOR = e; if (state.sub === 'storage') render(); }).catch(function () {}); render(); }
+    function setSub(x) { state.sub = x; if (x === 'storage') imgScan(); window.scrollTo(0, 0); if (x === 'storage' && !STOR && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { STOR = e; if (state.sub === 'storage') render(); }).catch(function () {}); render(); }
     function renderSettings() {
         var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
         var dayOn = document.body.classList.contains('day'), sub = state.sub, h = '<div class="mq-page">';
@@ -1130,9 +1248,9 @@ var App = (function () {
             h += '<div class="mq-bar"><button type="button" class="mq-ghost" onclick="App.setSub(null)">‹ الإعدادات</button></div><h2 class="mq-h">' + TT[sub] + '</h2>';
             if (sub === 'view') h += '<div class="mq-card"><div class="mq-small">عرض الصفحة</div><div class="mq-themebtns"><button type="button" class="' + (IMG_ON ? 'on' : '') + '" onclick="App.setImg(true)">صور المصحف</button><button type="button" class="' + (IMG_ON ? '' : 'on') + '" onclick="App.setImg(false)">نص</button></div><p class="mq-note">صور المصحف: صفحات المصحف المطبوع كما هي. نص: النص بخط المصحف العثماني. يمكنك التبديل أيضاً من زر «عرض النص / عرض الصور» أسفل الصفحة.</p></div>';
             if (sub === 'font') h += '<div class="mq-card"><div class="mq-small">حجم الخط في قراءة السورة</div><div class="mq-fs" style="margin-top:8px"><button type="button" onclick="App.setFont(App.state.fontSize-2)">أ-</button><span class="mq-cardtext" style="font-size:20px;margin:0 14px">' + ar(state.fontSize) + '</span><button type="button" onclick="App.setFont(App.state.fontSize+2)">أ+</button></div><p class="mq-note">عرض الصفحة (نص) يملأ عرض الشاشة تلقائياً بحجم ثابت ليبقى شكل الصفحة كالمصحف المطبوع.</p></div>';
-            if (sub === 'reciter') h += '<div class="mq-card"><div class="mq-small">القارئ</div><div class="mq-themebtns"><button type="button" class="' + (reciterId === 'alafasy' ? 'on' : '') + '" onclick="App.setReciter(\'alafasy\')">العفاسي</button><button type="button" class="' + (reciterId === 'shuraim' ? 'on' : '') + '" onclick="App.setReciter(\'shuraim\')">الشريم</button></div></div>';
+            if (sub === 'reciter') { h += '<div class="mq-card mq-rlist">'; Object.keys(RECITERS).forEach(function (k) { h += recRow(k); }); h += '</div><p class="mq-note">العفاسي والشريم يبثّان سورة كاملة، والبقية آية بآية من everyayah.com. لا يُحمَّل أي صوت مسبقاً. زر ↓ ينزّل تلاوة القارئ كاملة لتعمل دون إنترنت (الحجم الكبير مذكور تحت اسمه)، ويمكنك إيقافه والمتابعة لاحقاً أو حذفه.</p>'; }
             if (sub === 'theme') h += '<div class="mq-card"><div class="mq-small">المظهر</div><div class="mq-themebtns"><button type="button" class="' + (dayOn ? '' : 'on') + '" onclick="App.setTheme(\'night\')">ليلي</button><button type="button" class="' + (dayOn ? 'on' : '') + '" onclick="App.setTheme(\'day\')">نهاري</button></div></div>';
-            if (sub === 'storage') h += '<div class="mq-card"><div class="mq-small">المساحة المستخدمة على هذا الجهاز</div><div class="mq-cardtext" style="font-size:18px">' + (STOR && STOR.usage != null ? ar((STOR.usage / 1048576).toFixed(1)) + ' م.ب' : '…') + '</div><p class="mq-note">النص والفهارس تُحفظ بعد أول تحميل فيعمل المصحف دون إنترنت. صور الصفحات تُحفظ عند فتحها. التلاوة تحتاج إنترنت. علاماتك ومكان وصولك محفوظة على جهازك فقط.</p></div>';
+            if (sub === 'storage') h += '<div class="mq-card"><div class="mq-small">المساحة المستخدمة على هذا الجهاز</div><div class="mq-cardtext" style="font-size:18px">' + (STOR && STOR.usage != null ? ar((STOR.usage / 1048576).toFixed(1)).replace('.', '٫') + ' م.ب' : '…') + '</div><p class="mq-note">النص والفهارس تُحفظ بعد أول تحميل فيعمل المصحف دون إنترنت. صور الصفحات تُحفظ عند فتحها. التلاوة تحتاج إنترنت. علاماتك ومكان وصولك محفوظة على جهازك فقط.</p></div>' + renderDl();
             if (sub === 'about') {
                 h += '<div class="mq-card"><div class="mq-small">الإصدار</div><div class="mq-cardtext" style="font-size:18px">' + APP_VERSION + '</div></div>';
                 h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
@@ -1256,6 +1374,7 @@ var App = (function () {
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         dbg: { noTimer: function (v) { NOTIMER = !!v; clearTimeout(hoTimer); }, lead: function () { return leadMs; } },
+        dlReciter: dlReciter, dlRemove: dlRemove, dlCancel: dlCancel, clearImgs: clearImgs,
         shareApp: shareApp, setSub: setSub, continueReading: continueReading, mkCommit: mkCommit, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
         goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
