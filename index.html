@@ -150,6 +150,8 @@ body { background: #0b3d2e; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
 .mq-imgwrap { position: relative; flex: 0 0 auto; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .mq-imgwrap .mq-pimg { width: 100%; height: 100%; max-width: none; max-height: none; display: block; }
+.mq-crop { overflow: hidden; }
+.mq-cropin { position: absolute; }
 .mq-hl { position: absolute; inset: 0; pointer-events: none; }
 .mq-hl i { position: absolute; background: rgba(224,170,40,.38); border-radius: 6px; box-shadow: 0 0 0 1px rgba(190,140,20,.5); }
 body.day .mq-hl i { mix-blend-mode: multiply; background: rgba(240,180,30,.5); }
@@ -533,7 +535,7 @@ var App = (function () {
         if (!IMGMAP) { var cx = ev.clientX, cy = ev.clientY; loadImgMap.busy = false; fetch('imgmap.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) { IMGMAP = m; Object.keys(m).forEach(function (p) { m[p].forEach(function (r) { for (var i = 1; i + 2 < r.length; i += 3) { var ga = r[i + 2]; if (!IMG_PAGE_OF[ga]) IMG_PAGE_OF[ga] = +p; } }); }); imgTap({ clientX: cx, clientY: cy }); }).catch(function () {}); return; }
         var wrap = document.getElementById('mq-imgwrap'); if (!wrap) return;
         var rc = wrap.getBoundingClientRect();
-        var x = (ev.clientX - rc.left) / rc.width * IMGW, y = (ev.clientY - rc.top) / rc.height * IMGH;
+        var cr = cropOf(), x = cr[0] + (ev.clientX - rc.left) / rc.width * cr[2], y = cr[1] + (ev.clientY - rc.top) / rc.height * cr[3];
         var rows = IMGMAP[state.page] || [], best = null, bd = 1e9;
         rows.forEach(function (r) { var dd = Math.abs(r[0] - y); if (dd < bd) { bd = dd; best = r; } });
         if (!best || bd > 34) { toggleChromeTap(); return; }
@@ -542,12 +544,20 @@ var App = (function () {
         if (seg && sd < 40) { if (!RECITE_ON) setRecite(true); tapWord(seg); } else toggleChromeTap();
     }
     var IMG_R = 1116 / 678, IMG_STRETCH = 1.10;
+    // Pages 1 and 2 have a wide white margin around the round frame: show only the framed area so it fills the width.
+    var IMG_CROP = { 1: [90, 214, 496, 694], 2: [90, 214, 496, 694] };
+    function cropOpen() {
+        var c = IMG_CROP[state.page]; if (!c) return '';
+        return '<div class="mq-cropin" style="left:' + (-c[0] / c[2] * 100) + '%;top:' + (-c[1] / c[3] * 100) + '%;width:' + (IMGW / c[2] * 100) + '%;height:' + (IMGH / c[3] * 100) + '%">';
+    }
+    function cropOf() { return state.page && IMG_CROP[state.page] ? IMG_CROP[state.page] : [0, 0, IMGW, IMGH]; }
     function fitImg() {
         var box = document.querySelector('.mq-imgbox'), im = document.getElementById('mq-imgwrap');
         if (!box || !im) return;
         var w = box.clientWidth, h = box.clientHeight, nw, nh;
-        if (h / w >= IMG_R) { nw = w; nh = Math.min(h, w * IMG_R * IMG_STRETCH); }
-        else { nh = h; nw = h / IMG_R; }
+        var cr = cropOf(), R = cr[3] / cr[2], st = IMG_CROP[state.page] ? 1 : IMG_STRETCH;
+        if (h / w >= R) { nw = w; nh = Math.min(h, w * R * st); }
+        else { nh = h; nw = h / R; }
         im.style.width = Math.floor(nw) + 'px'; im.style.height = Math.floor(nh) + 'px';
     }
     window.addEventListener('resize', function () { fitImg(); });
@@ -556,7 +566,7 @@ var App = (function () {
         var dayM = document.body.classList.contains('day');
         var num = String(state.page); while (num.length < 3) num = '0' + num;
         var h = '<div class="mq-pv mq-img' + (state.flipDir === 1 ? ' flipF' : state.flipDir === -1 ? ' flipB' : '') + '" id="mq-fr">'; state.flipDir = 0;
-        h += '<div class="mq-imgbox"><div class="mq-imgwrap" id="mq-imgwrap" onclick="App.imgTap(event)"><img class="mq-pimg" id="mq-pimg" alt="صفحة ' + state.page + '" src="pages/' + num + '.webp" draggable="false"><div class="mq-hl" id="mq-hl"></div></div></div>';
+        h += '<div class="mq-imgbox"><div class="mq-imgwrap' + (IMG_CROP[state.page] ? ' mq-crop' : '') + '" id="mq-imgwrap" onclick="App.imgTap(event)">' + cropOpen() + '<img class="mq-pimg" id="mq-pimg" alt="صفحة ' + state.page + '" src="pages/' + num + '.webp" draggable="false"><div class="mq-hl" id="mq-hl"></div>' + (IMG_CROP[state.page] ? '</div>' : '') + '</div></div>';
         h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-pgrp"><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.setImg(false)" aria-label="عرض النص">عرض النص</button></span><button type="button" class="mq-pnav" ' + (state.page === 604 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
