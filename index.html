@@ -1111,6 +1111,14 @@ var App = (function () {
         else if (state.last) { state.tab = 'quran'; resume(); }
         else toast('لم تبدأ القراءة بعد');
     }
+    var APP_URL = 'https://shahoudamir.github.io/mushaf/';
+    function shareApp() {
+        var txt = 'المصحف الشريف: قراءة وتلاوة آية بآية، بصور المصحف أو بالنص، دون إعلانات.';
+        if (navigator.share) { navigator.share({ title: 'المصحف الشريف', text: txt, url: APP_URL }).catch(function () {}); return; }
+        var done = function () { toast('تم نسخ الرابط'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt + '\n' + APP_URL).then(done, function () { window.prompt('انسخ الرابط', APP_URL); });
+        else window.prompt('انسخ الرابط', APP_URL);
+    }
     var STOR = null;
     function sRow(sub, ic, t, v) { return '<button type="button" class="mq-srow" onclick="App.setSub(\'' + sub + '\')"><span class="mq-sic">' + ic + '</span><span class="mq-stx"><b>' + t + '</b><span class="mq-small">' + v + '</span></span><span class="mq-chev">‹</span></button>'; }
     function setSub(x) { state.sub = x; window.scrollTo(0, 0); if (x === 'storage' && !STOR && navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { STOR = e; if (state.sub === 'storage') render(); }).catch(function () {}); render(); }
@@ -1143,7 +1151,7 @@ var App = (function () {
         h += '<div class="mq-card"><div class="mq-small">متابعة القراءة</div><button type="button" class="mq-resume" onclick="App.continueReading()"><b>↩ متابعة من حيث وصلت</b><span class="mq-small">' + (cp ? 'صفحة ' + ar(cp) : (state.last ? 'سورة ' + SURAHS[state.last.s - 1].name + ' · آية ' + ar(state.last.a) : 'لم تبدأ بعد')) + (state.last && cp && PAGE_OF[gaOf(state.last.s, state.last.a)] === cp ? ' · ' + SURAHS[state.last.s - 1].name + ' آية ' + ar(state.last.a) : '') + '</span></button>';
         if (state.marks.length) h += '<div class="mq-small" style="margin-top:10px">علاماتك</div>' + state.marks.map(function (m) { return '<button type="button" class="mq-resume" style="margin-top:6px" onclick="App.goMark(' + m.s + ',' + m.a + ')"><span class="mq-small"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + MCOL[m.c || 0] + '"></i>' + SURAHS[m.s - 1].name + ' · آية ' + ar(m.a) + '</span></button>'; }).join('');
         h += '</div>';
-        h += '<div class="mq-slist">' + sRow('view', '📖', 'المصحف والعرض', IMG_ON ? 'صور المصحف' : 'نص') + sRow('font', '🔠', 'حجم الخط', ar(state.fontSize)) + sRow('reciter', '🎙', 'القارئ', RECITER_NAME()) + sRow('theme', '🌓', 'المظهر', dayOn ? 'نهاري' : 'ليلي') + sRow('storage', '💾', 'التخزين والعمل دون إنترنت', '') + sRow('about', 'ℹ️', 'حول التطبيق', APP_VERSION) + '</div>';
+        h += '<div class="mq-slist">' + sRow('view', '📖', 'المصحف والعرض', IMG_ON ? 'صور المصحف' : 'نص') + sRow('font', '🔠', 'حجم الخط', ar(state.fontSize)) + sRow('reciter', '🎙', 'القارئ', RECITER_NAME()) + sRow('theme', '🌓', 'المظهر', dayOn ? 'نهاري' : 'ليلي') + sRow('storage', '💾', 'التخزين والعمل دون إنترنت', '') + sRow('about', 'ℹ️', 'حول التطبيق', APP_VERSION) + '<button type="button" class="mq-srow" onclick="App.shareApp()"><span class="mq-sic">↗</span><span class="mq-stx"><b>مشاركة التطبيق</b><span class="mq-small">أرسل رابط المصحف لمن تحب</span></span><span class="mq-chev">‹</span></button></div>';
         h += '</div>';
         return h;
     }
@@ -1248,7 +1256,7 @@ var App = (function () {
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         dbg: { noTimer: function (v) { NOTIMER = !!v; clearTimeout(hoTimer); }, lead: function () { return leadMs; } },
-        setSub: setSub, continueReading: continueReading, mkCommit: mkCommit, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
+        shareApp: shareApp, setSub: setSub, continueReading: continueReading, mkCommit: mkCommit, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
         goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
