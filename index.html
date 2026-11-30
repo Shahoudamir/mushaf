@@ -199,8 +199,12 @@ body.day .mq-pv .mq-plines { align-content: center; }
 body.day .mq-med { background: #fffcf7; border-color: #946d44; color: #030000; }
 body.day .mq-med i { color: #5b3f1e; } body.day .mq-med b { color: #030000; }
 /* footer pill, bottom left: page number and hizb */
-body.day .mq-pv .mq-pnav, body.day .mq-pv .mq-pfoot .mq-hz:not(.nh), body.day .mq-pv .mq-pfoot .mq-jz { display: none; }
+body.day .mq-pv .mq-pfoot .mq-hz:not(.nh), body.day .mq-pv .mq-pfoot .mq-jz { display: none; }
 body.day .mq-pv .mq-pfoot { font-family: system-ui, -apple-system, sans-serif; width: fit-content; margin: 4px auto 0 0; padding: 0 18px; gap: 16px; height: 32px; border: 1.5px solid #946d44; border-radius: 20px; background: #f0e4d6; box-shadow: inset 0 0 0 2px #fffcf7, inset 0 0 0 3px #d4b394; color: #030000; justify-content: flex-start; }
+.mq-pgrp { display: contents; }
+body.day .mq-pv .mq-pfoot { width: auto; margin: 4px 0 0; padding: 0; gap: 8px; border: 0; border-radius: 0; background: none; box-shadow: none; justify-content: space-between; }
+body.day .mq-pv .mq-pfoot .mq-pgrp { display: flex; align-items: center; gap: 16px; height: 32px; padding: 0 18px; box-sizing: border-box; border: 1.5px solid #946d44; border-radius: 20px; background: #f0e4d6; box-shadow: inset 0 0 0 2px #fffcf7, inset 0 0 0 3px #d4b394; }
+body.day .mq-pv .mq-pfoot .mq-pnav { width: 32px; height: 32px; flex: 0 0 32px; border: 1.5px solid #946d44; box-shadow: inset 0 0 0 2px #fffcf7, inset 0 0 0 3px #d4b394; font-family: system-ui, -apple-system, sans-serif; }
 body.day .mq-pv .mq-pfoot .mq-pnum { font-family: system-ui, -apple-system, sans-serif; border: 0; color: #030000; padding: 0; order: 1; font-size: 18px; background: none; }
 body.day .mq-pv .mq-pfoot .mq-hz { color: #030000; order: 2; opacity: 1; }
 .mq-themebtns { display: flex; gap: 8px; margin-top: 8px; }
@@ -476,7 +480,7 @@ var App = (function () {
             h += '</div>';
         }
         h += '</div>';
-        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-hz' + (state.page === 1 || PAGES[state.page - 2][1] !== hizb ? ' nh' : '') + '">الحِزْبُ ' + (dayM ? hizb : ar(hizb)) + '</span><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.toggleRecite()" aria-label="تبديل وضع التلاوة والقراءة">' + (RECITE_ON ? 'تلاوة + قراءة' : 'قراءة فقط') + '</button><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
+        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-pgrp"><span class="mq-hz' + (state.page === 1 || PAGES[state.page - 2][1] !== hizb ? ' nh' : '') + '">الحِزْبُ ' + (dayM ? hizb : ar(hizb)) + '</span><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.toggleRecite()" aria-label="تبديل وضع التلاوة والقراءة">' + (RECITE_ON ? 'تلاوة + قراءة' : 'قراءة فقط') + '</button></span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
                 '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
@@ -488,7 +492,7 @@ var App = (function () {
 
     var GAPW = 3, FITF = 0.99;
     var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
-    var APP_VERSION = 'v30';
+    var APP_VERSION = 'v31';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -516,6 +520,7 @@ var App = (function () {
         var v = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
         document.documentElement.style.setProperty('--vh', v + 'px');
     }
+    var STRETCH = true, STRETCH_MAX = 1.12, STRETCH_SHARE = 0.7;
     function fitPageLines() {
         var cont = document.getElementById('mq-plines');
         if (!cont) return;
@@ -527,6 +532,7 @@ var App = (function () {
             Array.prototype.forEach.call(cont.children, function (row) {
                 if (row.classList.contains('center') || !row.textContent.trim()) return;
                 row.style.fontSize = base + 'px'; row.style.justifyContent = ''; row.style.gap = '';
+                Array.prototype.forEach.call(row.querySelectorAll('.mq-pw'), function (x) { x.style.transform = ''; x.style.margin = ''; });
                 var kids = row.children, w = 0, i;
                 for (i = 0; i < kids.length; i++) w += kids[i].getBoundingClientRect().width / sc;
                 w += Math.max(0, kids.length - 1) * 0.03 * base;
@@ -537,6 +543,17 @@ var App = (function () {
                 row.style.fontSize = fs + 'px';
                 var guard = 0;
                 while (row.scrollWidth > row.clientWidth + 0.5 && guard++ < 10) { fs *= 0.99; row.style.fontSize = fs + 'px'; }
+                if (STRETCH) {
+                    var ws = row.querySelectorAll('.mq-pw'), ww = [], tw = 0, k2;
+                    for (k2 = 0; k2 < ws.length; k2++) { ww[k2] = ws[k2].getBoundingClientRect().width / sc; tw += ww[k2]; }
+                    var used = 0; for (k2 = 0; k2 < row.children.length; k2++) used += row.children[k2].getBoundingClientRect().width / sc;
+                    var free = row.clientWidth - used;
+                    if (free > 2 && tw > 0) {
+                        var sx = Math.min(STRETCH_MAX, 1 + STRETCH_SHARE * free / tw);
+                        for (k2 = 0; k2 < ws.length; k2++) { var add = ww[k2] * (sx - 1); ws[k2].style.display = 'inline-block'; ws[k2].style.transform = 'scaleX(' + sx + ')'; ws[k2].style.margin = '0 ' + (add / 2) + 'px'; }
+                        while (row.scrollWidth > row.clientWidth + 0.5 && sx > 1.001) { sx = 1 + (sx - 1) * 0.9; for (k2 = 0; k2 < ws.length; k2++) { ws[k2].style.transform = 'scaleX(' + sx + ')'; ws[k2].style.margin = '0 ' + (ww[k2] * (sx - 1) / 2) + 'px'; } }
+                    }
+                }
             });
         };
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(apply); } else { apply(); }
