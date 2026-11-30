@@ -255,6 +255,8 @@ body.day .mq-pv .mq-pfoot .mq-pgrp { gap: 8px; padding: 0 10px; }
 .mq-card-r { gap: 10px !important; flex-wrap: wrap; border: 1px solid rgba(212,175,90,.6); border-radius: 14px; padding: 10px 6px; background: rgba(255,255,255,.05); font-size: 17px !important; }
 .mq-th { padding: 6px !important; margin-bottom: 8px !important; font-size: 15px !important; } .mq-th button { padding: 8px 14px !important; }
 .mq-rg { display: flex; align-items: center; gap: 8px; } .mq-rg b { font-size: 22px; color: #e8c96e; min-width: 34px; } .mq-rg button { min-width: 44px; min-height: 44px; }
+#mq-lr { display:none; position:fixed; top:0; right:14px; width:24px; height:46px; z-index:26; pointer-events:none; background:#d4af5a; clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+#mq-lr::after { content:''; position:absolute; top:10px; left:7px; width:10px; height:10px; background:#7a5a14; clip-path:polygon(50% 0,62% 38%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 38%); }
 </style>
 </head>
 <body>
@@ -528,11 +530,23 @@ var App = (function () {
         var pg = (IMG_ON && IMG_PAGE_OF[ga]) ? IMG_PAGE_OF[ga] : PAGE_OF[ga];
         if (pg && pg !== state.page) { state.flipDir = pg > state.page ? 1 : -1; state.page = pg; lsSet('mushaf.lastpage.v1', pg); }
     }
+    /* automatic last-read marker: the page he stayed on (3 s), or was on when he left the app */
+    var MK = { t: null };
+    function mkPage() { return (state.marker && state.marker.p) || state.lastPage || null; }
+    function mkCommit(p) { if (!p || p > 604) return; var a = state.last && PAGE_OF[gaOf(state.last.s, state.last.a)] === p ? state.last.a : 0; state.marker = { p: p, s: a ? state.last.s : 0, a: a }; lsSet('mushaf.marker.v1', state.marker); updateLR(); }
+    function updateLR() {
+        var el = document.getElementById('mq-lr'), pv = state.tab === 'quran' && state.page && state.page <= 604 && PAGES, on = pv && state.marker && state.marker.p === state.page;
+        if (on && !el) { el = document.createElement('div'); el.id = 'mq-lr'; el.setAttribute('aria-label', 'آخر قراءة'); document.body.appendChild(el); }
+        if (el) el.style.display = on ? 'block' : 'none';
+    }
+    function lrBtn() { var m = mkPage(); return m && m !== state.page ? ' <button type="button" class="mq-ghost" onclick="App.continueReading()">↩ آخر قراءة (ص ' + ar(m) + ')</button>' : ''; }
+    document.addEventListener('visibilitychange', function () { if (document.hidden && state.tab === 'quran' && state.page) mkCommit(state.page); });
+    window.addEventListener('pagehide', function () { if (state.tab === 'quran' && state.page) mkCommit(state.page); });
     function goPage(n) {
         n = Math.min(606, Math.max(1, n));
         state.flipDir = state.page ? (n > state.page ? 1 : n < state.page ? -1 : 0) : 0;
         state.page = n; state.open = null; state.sel = null;
-        if (n <= 604) { state.lastPage = n; lsSet('mushaf.lastpage.v1', n); }
+        if (n <= 604) { state.lastPage = n; lsSet('mushaf.lastpage.v1', n); clearTimeout(MK.t); MK.t = setTimeout(function () { if (state.page === n && state.tab === 'quran') mkCommit(n); }, 3000); }
         window.scrollTo(0, 0); render();
     }
     function jumpPage() {
@@ -567,7 +581,7 @@ var App = (function () {
     function resume() {
         if (state.pageMode && PAGES) {
             var ga = state.last ? gaOf(state.last.s, state.last.a) : 0;
-            goPage((ga && PAGE_OF[ga]) || state.lastPage || 1);
+            goPage(mkPage() || (ga && PAGE_OF[ga]) || 1);
         } else if (state.last) { state.tab = 'quran'; openSurah(state.last.s); }
     }
     function go(t) { state.tab = t; state.sel = null; window.scrollTo(0, 0); render(); }
@@ -593,7 +607,7 @@ var App = (function () {
         }).join('') + '</div>';
         if (state.last && !state.q) {
             var ls = SURAHS[state.last.s - 1];
-            h += '<button type="button" class="mq-resume" onclick="App.resume()"><span class="mq-small">متابعة القراءة</span><b>سورة ' + ls.name + '</b><span class="mq-small">' + (state.pageMode && PAGES ? 'صفحة ' + ar(PAGE_OF[gaOf(ls.n, state.last.a)] || 1) : 'آية ' + ar(state.last.a)) + '</span></button>';
+            h += '<button type="button" class="mq-resume" onclick="App.resume()"><span class="mq-small">متابعة القراءة</span><b>سورة ' + ls.name + '</b><span class="mq-small">' + (state.pageMode && PAGES ? 'صفحة ' + ar(mkPage() || PAGE_OF[gaOf(ls.n, state.last.a)] || 1) : 'آية ' + ar(state.last.a)) + '</span></button>';
         }
         h += '<ul class="mq-list">' + list.map(function (s) {
             return '<li><button type="button" class="mq-item" onclick="App.openSurah(' + s.n + ')">' + diamond(s.n) +
@@ -660,7 +674,7 @@ var App = (function () {
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
                 '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
-                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div><div class="mq-cardrow"><button type="button" class="mq-ghost" onclick="App.cardCur()">🖼 حفظ كصورة</button> <button type="button" class="mq-ghost" onclick="App.markCur()">' + (curMarked() ? '🔖 إزالة العلامة</button> <button type="button" class="mq-ghost" onclick="App.colorCur()">🎨 لون' : '🔖 علّم هنا') + '</button></div></div>';
+                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div><div class="mq-cardrow"><button type="button" class="mq-ghost" onclick="App.cardCur()">🖼 حفظ كصورة</button> <button type="button" class="mq-ghost" onclick="App.markCur()">' + (curMarked() ? '🔖 إزالة العلامة</button> <button type="button" class="mq-ghost" onclick="App.colorCur()">🎨 لون' : '🔖 علّم هنا') + '</button>' + lrBtn() + '</div></div>';
         }
         h += '</div>';
         setTimeout(function () { fitImg(); imgHl(); imgBm(); }, 0); loadImgMap();
@@ -709,7 +723,7 @@ var App = (function () {
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
                 '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
-                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.setImg(true)">مصحف الصور</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div><div class="mq-cardrow"><button type="button" class="mq-ghost" onclick="App.cardCur()">🖼 حفظ كصورة</button> <button type="button" class="mq-ghost" onclick="App.markCur()">' + (curMarked() ? '🔖 إزالة العلامة</button> <button type="button" class="mq-ghost" onclick="App.colorCur()">🎨 لون' : '🔖 علّم هنا') + '</button></div></div>';
+                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.setImg(true)">مصحف الصور</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div><div class="mq-cardrow"><button type="button" class="mq-ghost" onclick="App.cardCur()">🖼 حفظ كصورة</button> <button type="button" class="mq-ghost" onclick="App.markCur()">' + (curMarked() ? '🔖 إزالة العلامة</button> <button type="button" class="mq-ghost" onclick="App.colorCur()">🎨 لون' : '🔖 علّم هنا') + '</button>' + lrBtn() + '</div></div>';
         }
         h += errNote() + '</div>';
         return h;
@@ -1090,14 +1104,14 @@ var App = (function () {
     }
 
     function continueReading() {
-        if (PAGES && state.lastPage) { state.tab = 'quran'; state.open = null; goPage(state.lastPage); }
+        if (PAGES && mkPage()) { state.tab = 'quran'; state.open = null; goPage(mkPage()); }
         else if (state.last) { state.tab = 'quran'; resume(); }
         else toast('لم تبدأ القراءة بعد');
     }
     function renderSettings() {
         var integ = state.integrity === 'ok' ? '✓ سليم (SHA-256 مطابق)' : state.integrity === 'bad' ? '⚠ النص تغيّر' : state.integrity === 'na' ? 'غير متاح في هذا المتصفح' : '…';
         var h = '<div class="mq-page"><h2 class="mq-h">الإعدادات</h2>';
-        var cp = state.lastPage || (state.last && PAGES && PAGE_OF[gaOf(state.last.s, state.last.a)]) || null;
+        var cp = mkPage() || (state.last && PAGES && PAGE_OF[gaOf(state.last.s, state.last.a)]) || null;
         h += '<div class="mq-card"><div class="mq-small">متابعة القراءة</div><button type="button" class="mq-resume" onclick="App.continueReading()"><b>↩ متابعة من حيث وصلت</b><span class="mq-small">' + (cp ? 'صفحة ' + ar(cp) : (state.last ? 'سورة ' + SURAHS[state.last.s - 1].name + ' · آية ' + ar(state.last.a) : 'لم تبدأ بعد')) + (state.last && cp && PAGE_OF[gaOf(state.last.s, state.last.a)] === cp ? ' · ' + SURAHS[state.last.s - 1].name + ' آية ' + ar(state.last.a) : '') + '</span></button>';
         if (state.marks.length) h += '<div class="mq-small" style="margin-top:10px">علاماتك</div>' + state.marks.map(function (m) { return '<button type="button" class="mq-resume" style="margin-top:6px" onclick="App.goMark(' + m.s + ',' + m.a + ')"><span class="mq-small"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + MCOL[m.c || 0] + '"></i>' + SURAHS[m.s - 1].name + ' · آية ' + ar(m.a) + '</span></button>'; }).join('');
         h += '</div>';
@@ -1136,7 +1150,7 @@ var App = (function () {
         else if (state.tab === 'listen') h += renderListen();
         else if (state.tab === 'saved') h += renderSaved();
         else h += renderSettings();
-        root.innerHTML = h;
+        root.innerHTML = h; updateLR();
         if (state.tab === 'quran' && state.page && PAGES) {
             fitPageLines();
             var fr = document.getElementById('mq-fr');
@@ -1183,7 +1197,7 @@ var App = (function () {
     function init() {
         state.marks = lsGet('mushaf.bookmarks.v1', []);
         state.last = lsGet('mushaf.last.v1', null);
-        state.lastPage = lsGet('mushaf.lastpage.v1', null);
+        state.lastPage = lsGet('mushaf.lastpage.v1', null); state.marker = lsGet('mushaf.marker.v1', null) || (state.lastPage ? { p: state.lastPage, s: 0, a: 0 } : null);
         state.pageFs = 0;
         state.pageMode = true;
         state.fontSize = lsGet('mushaf.font.v1', 30);
@@ -1218,7 +1232,7 @@ var App = (function () {
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
         dbg: { noTimer: function (v) { NOTIMER = !!v; clearTimeout(hoTimer); }, lead: function () { return leadMs; } },
-        continueReading: continueReading, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
+        continueReading: continueReading, mkCommit: mkCommit, markCur: markCur, colorCur: colorCur, goMark: goMark, vidMake: vidMake, vidSave: vidSave, vidShare: vidShare, cardTheme: cardTheme, cardOpen: cardOpen, cardRange: cardRange, cardSave: cardSave, cardShare: cardShare, cardClose: cardClose, cardCur: cardCur,
         goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
