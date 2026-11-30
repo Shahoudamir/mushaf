@@ -1024,7 +1024,7 @@ var App = (function () {
         });
         return cv;
     }
-    function cardRefresh() {
+    function cardRefresh() { var tdl = document.getElementById('mq-th-d'); if (tdl) tdl.textContent = document.body.classList.contains('black') ? '☾ داكن' : '☾ ليلي';
         var box = document.getElementById('mq-card'); if (!box) return;
         var cv = cardDraw();
         while (!cv && CARD.b > CARD.a) { CARD.b--; cv = cardDraw(); toast('أطول مدى للصورة ' + ar(CARD.b - CARD.a + 1) + ' آية'); }
