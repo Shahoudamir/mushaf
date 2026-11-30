@@ -148,6 +148,11 @@ body { background: #0b3d2e; }
 .mq-pbanner::before { right: 9px; }
 .mq-pbanner::after { left: 9px; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
+.mq-img .mq-imgbox { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mq-pimg { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: fill; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: #fff; }
+body.day .mq-pv.mq-img { background: #fff; }
+body:not(.day) .mq-pv.mq-img { background: #000; }
+body:not(.day) .mq-pimg { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.95); background: #000; }
 .mq-pnav { background: rgba(255,255,255,.07); border: 1px solid rgba(212,175,90,.55); border-radius: 50%; width: 30px; height: 30px; color: var(--gold2); font-size: 20px; line-height: 1; padding: 0; }
 .mq-pnav:disabled { opacity: .3; }
 .mq-tabs.cp button { flex-direction: row; justify-content: center; gap: 4px; font-size: 12px; padding: 3px 0; }
@@ -443,9 +448,37 @@ var App = (function () {
         return h;
     }
 
+    var IMG_R = 1116 / 678, IMG_STRETCH = 1.10;
+    function fitImg() {
+        var box = document.querySelector('.mq-imgbox'), im = document.getElementById('mq-pimg');
+        if (!box || !im) return;
+        var w = box.clientWidth, h = box.clientHeight, nw, nh;
+        if (h / w >= IMG_R) { nw = w; nh = Math.min(h, w * IMG_R * IMG_STRETCH); }
+        else { nh = h; nw = h / IMG_R; }
+        im.style.width = Math.floor(nw) + 'px'; im.style.height = Math.floor(nh) + 'px';
+    }
+    window.addEventListener('resize', function () { fitImg(); });
+    function renderImgView() {
+        var pg = PAGES[state.page - 1], juz = pg[0];
+        var dayM = document.body.classList.contains('day');
+        var num = String(state.page); while (num.length < 3) num = '0' + num;
+        var h = '<div class="mq-pv mq-img' + (state.flipDir === 1 ? ' flipF' : state.flipDir === -1 ? ' flipB' : '') + '" id="mq-fr">'; state.flipDir = 0;
+        h += '<div class="mq-imgbox"><img class="mq-pimg" id="mq-pimg" alt="صفحة ' + state.page + '" src="pages/' + num + '.webp" draggable="false"></div>';
+        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-pgrp"><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.setImg(false)" aria-label="عرض النص">عرض النص</button></span><button type="button" class="mq-pnav" ' + (state.page === 604 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
+        if (state.chrome) {
+            h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
+                '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
+                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div></div>';
+        }
+        h += '</div>';
+        setTimeout(fitImg, 0);
+        setTimeout(function () { [state.page - 1, state.page + 1].forEach(function (p) { if (p < 1 || p > 604) return; var q = String(p); while (q.length < 3) q = '0' + q; (new Image()).src = 'pages/' + q + '.webp'; }); }, 400);
+        return h;
+    }
     function renderPageView() {
         if (state.page === 605) return '<div class="mq-page"><div class="mq-frame' + (state.flipDir === 1 ? ' flipF' : '') + '" id="mq-fr">' + duaBlock() + '</div><div class="mq-navrow"><button type="button" onclick="App.goPage(604)">‹ الصفحة السابقة</button><button type="button" onclick="App.goPage(606)">الفهرس ›</button></div></div>';
         if (state.page === 606) return '<div class="mq-page"><div class="mq-frame' + (state.flipDir === 1 ? ' flipF' : '') + '" id="mq-fr">' + indexBlock() + '</div><div class="mq-navrow"><button type="button" onclick="App.goPage(605)">‹ دعاء الختم</button><button type="button" disabled>الصفحة التالية ›</button></div></div>';
+        if (IMG_ON) return renderImgView();
         var pg = PAGES[state.page - 1];
         var juz = pg[0], hizb = pg[1], firstGa = pg[2], lines = pg[3];
         var firstSurah = SURAHS[GA_SURAH[firstGa] - 1];
@@ -484,7 +517,7 @@ var App = (function () {
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
                 '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
-                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div></div>';
+                '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.setImg(true)">مصحف الصور</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div></div>';
         }
         h += errNote() + '</div>';
         return h;
@@ -492,7 +525,9 @@ var App = (function () {
 
     var GAPW = 3, FITF = 0.99;
     var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
-    var APP_VERSION = 'v31';
+    var IMG_ON = lsGet('mushaf.imgmode.v1', true) !== false;
+    function setImg(on) { IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
+    var APP_VERSION = 'v32';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -647,6 +682,7 @@ var App = (function () {
         var dayOn = document.body.classList.contains('day'); h += '<div class="mq-card"><div class="mq-small">المظهر</div><div class="mq-themebtns"><button type="button" class="' + (dayOn ? '' : 'on') + '" onclick="App.setTheme(\'night\')">ليلي</button><button type="button" class="' + (dayOn ? 'on' : '') + '" onclick="App.setTheme(\'day\')">نهاري</button></div></div>';
         h += '<div class="mq-card"><div class="mq-small">القارئ</div><div class="mq-themebtns"><button type="button" class="' + (reciterId === 'alafasy' ? 'on' : '') + '" onclick="App.setReciter(\'alafasy\')">العفاسي</button><button type="button" class="' + (reciterId === 'shuraim' ? 'on' : '') + '" onclick="App.setReciter(\'shuraim\')">الشريم</button></div></div>';
         h += '<div class="mq-card"><div class="mq-small">حجم الخط في عرض الصفحة</div><div class="mq-cardtext" style="font-size:18px">ثابت: ' + (pageBaseSize.v ? ar(Math.round(pageBaseSize.v * 10) / 10) : '') + ' px</div></div>';
+        h += '<div class="mq-card"><div class="mq-small">عرض الصفحة</div><div class="mq-themebtns"><button type="button" class="' + (IMG_ON ? 'on' : '') + '" onclick="App.setImg(true)">صور المصحف</button><button type="button" class="' + (IMG_ON ? '' : 'on') + '" onclick="App.setImg(false)">نص</button></div></div>';
         h += '<div class="mq-card"><div class="mq-small">الإصدار</div><div class="mq-cardtext" style="font-size:18px">' + APP_VERSION + '</div></div>';
         h += '<div class="mq-card"><div class="mq-small">الحماية والخصوصية</div><ul class="mq-ul">' +
             '<li>لا يجمع التطبيق أي بيانات ولا يطلب تسجيل دخول.</li>' +
@@ -757,7 +793,7 @@ var App = (function () {
         setRepeat: function () { state.repeat = !state.repeat; render(); },
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
-        goPage: goPage, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
+        goPage: goPage, setImg: setImg, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
 App.init();
