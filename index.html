@@ -148,6 +148,11 @@ body { background: #0b3d2e; }
 .mq-pbanner::before { right: 9px; }
 .mq-pbanner::after { left: 9px; }
 .mq-pfoot { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px solid rgba(212,175,90,.5); padding-top: 6px; margin-top: 6px; font-size: 15px; color: var(--gold2); font-family: 'KFGQPC HAFS', 'Amiri Quran', serif; }
+.mq-imgwrap { position: relative; flex: 0 0 auto; }
+.mq-imgwrap .mq-pimg { width: 100%; height: 100%; max-width: none; max-height: none; display: block; }
+.mq-hl { position: absolute; inset: 0; pointer-events: none; }
+.mq-hl i { position: absolute; background: rgba(224,170,40,.38); border-radius: 6px; box-shadow: 0 0 0 1px rgba(190,140,20,.5); }
+body.day .mq-hl i { mix-blend-mode: multiply; background: rgba(240,180,30,.5); }
 .mq-img .mq-imgbox { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .mq-pimg { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: fill; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: #fff; }
 body.day .mq-pv.mq-img { background: #fff; }
@@ -370,7 +375,7 @@ var App = (function () {
     function followPage() {
         if (!RECITE_ON || !state.pageMode || !PAGES || state.page === null || !state.mode || state.mode.kind !== 'ayah') return;
         var ga = gaOf(state.mode.n, state.mode.i + 1);
-        var pg = PAGE_OF[ga];
+        var pg = (IMG_ON && IMG_PAGE_OF[ga]) ? IMG_PAGE_OF[ga] : PAGE_OF[ga];
         if (pg && pg !== state.page) { state.flipDir = pg > state.page ? 1 : -1; state.page = pg; lsSet('mushaf.lastpage.v1', pg); }
     }
     function goPage(n) {
@@ -448,9 +453,37 @@ var App = (function () {
         return h;
     }
 
+    var IMGMAP = null, IMG_PAGE_OF = {}, IMGW = 678, IMGH = 1116;
+    function loadImgMap() {
+        if (IMGMAP || loadImgMap.busy) return; loadImgMap.busy = true;
+        fetch('imgmap.json').then(function (r) { return r.json(); }).then(function (m) {
+            IMGMAP = m;
+            Object.keys(m).forEach(function (p) { m[p].forEach(function (r) { for (var i = 1; i + 2 < r.length + 0; i += 3) { var ga = r[i + 2]; if (!IMG_PAGE_OF[ga]) IMG_PAGE_OF[ga] = +p; } }); });
+            if (IMG_ON && state.page && state.page <= 604) render();
+        }).catch(function () { loadImgMap.busy = false; });
+    }
+    function imgHl() {
+        var hl = document.getElementById('mq-hl');
+        if (!hl || !IMGMAP || !state.page || !(RECITE_ON && state.mode && state.mode.kind === 'ayah')) return;
+        var cur = gaOf(state.mode.n, state.mode.i + 1), rows = IMGMAP[state.page] || [], h = '';
+        rows.forEach(function (r) { for (var i = 1; i + 2 < r.length; i += 3) { if (r[i + 2] === cur) h += '<i style="left:' + (r[i + 1] / IMGW * 100) + '%;width:' + ((r[i] - r[i + 1]) / IMGW * 100) + '%;top:' + ((r[0] - 27) / IMGH * 100) + '%;height:' + (54 / IMGH * 100) + '%"></i>'; } });
+        hl.innerHTML = h;
+    }
+    function imgTap(ev) {
+        if (!IMGMAP) return;
+        var wrap = document.getElementById('mq-imgwrap'); if (!wrap) return;
+        var rc = wrap.getBoundingClientRect();
+        var x = (ev.clientX - rc.left) / rc.width * IMGW, y = (ev.clientY - rc.top) / rc.height * IMGH;
+        var rows = IMGMAP[state.page] || [], best = null, bd = 1e9;
+        rows.forEach(function (r) { var dd = Math.abs(r[0] - y); if (dd < bd) { bd = dd; best = r; } });
+        if (!best || bd > 34) return;
+        var seg = null, sd = 1e9;
+        for (var i = 1; i + 2 < best.length; i += 3) { var dx = x > best[i] ? x - best[i] : x < best[i + 1] ? best[i + 1] - x : 0; if (dx < sd) { sd = dx; seg = best[i + 2]; } }
+        if (seg && sd < 40) tapWord(seg);
+    }
     var IMG_R = 1116 / 678, IMG_STRETCH = 1.10;
     function fitImg() {
-        var box = document.querySelector('.mq-imgbox'), im = document.getElementById('mq-pimg');
+        var box = document.querySelector('.mq-imgbox'), im = document.getElementById('mq-imgwrap');
         if (!box || !im) return;
         var w = box.clientWidth, h = box.clientHeight, nw, nh;
         if (h / w >= IMG_R) { nw = w; nh = Math.min(h, w * IMG_R * IMG_STRETCH); }
@@ -463,7 +496,7 @@ var App = (function () {
         var dayM = document.body.classList.contains('day');
         var num = String(state.page); while (num.length < 3) num = '0' + num;
         var h = '<div class="mq-pv mq-img' + (state.flipDir === 1 ? ' flipF' : state.flipDir === -1 ? ' flipB' : '') + '" id="mq-fr">'; state.flipDir = 0;
-        h += '<div class="mq-imgbox"><img class="mq-pimg" id="mq-pimg" alt="صفحة ' + state.page + '" src="pages/' + num + '.webp" draggable="false"></div>';
+        h += '<div class="mq-imgbox"><div class="mq-imgwrap" id="mq-imgwrap" onclick="App.imgTap(event)"><img class="mq-pimg" id="mq-pimg" alt="صفحة ' + state.page + '" src="pages/' + num + '.webp" draggable="false"><div class="mq-hl" id="mq-hl"></div></div></div>';
         h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-pgrp"><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.setImg(false)" aria-label="عرض النص">عرض النص</button></span><button type="button" class="mq-pnav" ' + (state.page === 604 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
@@ -471,7 +504,7 @@ var App = (function () {
                 '<button type="button" class="mq-ghost" onclick="App.jumpPage()">اذهب</button><button type="button" class="mq-ghost" onclick="App.toggleChrome()">إغلاق</button></div></div></div>';
         }
         h += '</div>';
-        setTimeout(fitImg, 0);
+        setTimeout(function () { fitImg(); imgHl(); }, 0); loadImgMap();
         setTimeout(function () { [state.page - 1, state.page + 1].forEach(function (p) { if (p < 1 || p > 604) return; var q = String(p); while (q.length < 3) q = '0' + q; (new Image()).src = 'pages/' + q + '.webp'; }); }, 400);
         return h;
     }
@@ -527,7 +560,7 @@ var App = (function () {
     var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
     var IMG_ON = lsGet('mushaf.imgmode.v1', true) !== false;
     function setImg(on) { IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
-    var APP_VERSION = 'v32';
+    var APP_VERSION = 'v33';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
@@ -793,7 +826,7 @@ var App = (function () {
         setRepeat: function () { state.repeat = !state.repeat; render(); },
         setRate: setRate, setSleep: setSleep, setFont: setFont, toggleChrome: function () { state.chrome = !state.chrome; render(); }, seekTo: seekTo,
         openSurahTab: function (n) { state.tab = 'quran'; openSurah(n); },
-        goPage: goPage, setImg: setImg, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
+        goPage: goPage, setImg: setImg, imgTap: imgTap, jumpPage: jumpPage, setPageMode: setPageMode, tapWord: tapWord, setRecite: setRecite, toggleRecite: function () { setRecite(!RECITE_ON); }, resume: resume
     };
 })();
 App.init();

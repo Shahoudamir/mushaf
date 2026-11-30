@@ -1,9 +1,10 @@
-var CACHE = 'mushaf-v32';
+var CACHE = 'mushaf-v33';
 var SHELL = [
     './',
     'index.html',
     'quran.json',
     'pages.json',
+    'imgmap.json',
     'manifest.webmanifest',
     'AmiriQuran-Regular.ttf',
     'Amiri-Regular.ttf',
