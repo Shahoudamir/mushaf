@@ -230,7 +230,10 @@ body.day .mq-themebtns button.on { background: #946d44; color: #fff; }
 #app .mq-pv .mq-rcplay { min-width: 34px; font-size: 12px; padding: 0 8px; background: var(--gold); color: #0b3d2e; border-color: var(--gold); }
 body.day .mq-pv .mq-rec { color: #030000; border-color: #c5ab92; background: #fffcf7; order: 5; }
 body.day #app .mq-pv .mq-rcplay { order: 4; background: #946d44; color: #fff; border-color: #946d44; }
-.mq-pv .mq-pfoot .mq-pnum { min-width: 48px; min-height: 42px; }
+.mq-pv .mq-pfoot .mq-pnum { min-width: 34px; min-height: 42px; }
+body.day .mq-pv .mq-pfoot .mq-pgrp { gap: 8px; padding: 0 10px; }
+#app .mq-pv .mq-rec { padding: 0 8px; }
+@media (max-width: 359px) { body.day .mq-pv .mq-pfoot .mq-pgrp { gap: 4px; padding: 0 6px; } #app .mq-pv .mq-rec { padding: 0 5px; font-size: 11px; } body.day .mq-pv .mq-pfoot .mq-pnum { font-size: 15px; } }
 </style>
 </head>
 <body>
@@ -616,7 +619,7 @@ var App = (function () {
             h += '</div>';
         }
         h += '</div>';
-        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-pgrp"><span class="mq-hz' + (state.page === 1 || PAGES[state.page - 2][1] !== hizb ? ' nh' : '') + '">الحِزْبُ ' + (dayM ? hizb : ar(hizb)) + '</span><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.toggleRecite()" aria-label="تبديل وضع التلاوة والقراءة">' + (RECITE_ON ? 'تلاوة + قراءة' : 'قراءة فقط') + '</button></span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
+        h += '<div class="mq-pfoot"><button type="button" class="mq-pnav" ' + (state.page === 1 ? 'disabled' : '') + ' onclick="App.goPage(' + (state.page - 1) + ')" aria-label="الصفحة السابقة">›</button><span class="mq-pgrp"><span class="mq-hz' + (state.page === 1 || PAGES[state.page - 2][1] !== hizb ? ' nh' : '') + '">الحِزْبُ ' + (dayM ? hizb : ar(hizb)) + '</span><span class="mq-jz">الجزء ' + JN[juz - 1] + '</span><button type="button" class="mq-pnum" onclick="App.toggleChrome()">' + (dayM ? state.page : ar(state.page)) + '</button>' + (RECITE_ON && state.mode ? '<button type="button" class="mq-rec mq-rcplay" onclick="App.toggle()" aria-label="تشغيل أو إيقاف">' + (state.playing ? '❚❚' : '▶') + '</button>' : '') + '<button type="button" class="mq-rec mq-rcmode" onclick="App.toggleRecite()" aria-label="تبديل وضع التلاوة والقراءة">' + (RECITE_ON ? 'تلاوة + قراءة' : 'قراءة فقط') + '</button><button type="button" class="mq-rec mq-rcmode" onclick="App.setImg(true)" aria-label="عرض صور المصحف">عرض الصور</button></span><button type="button" class="mq-pnav" onclick="App.goPage(' + (state.page + 1) + ')" aria-label="الصفحة التالية">‹</button></div>';
         if (state.chrome) {
             h += '<div class="mq-chrome"><div class="mq-bar pv"><button type="button" class="mq-ghost" onclick="App.backToList()">‹ السور</button>' +
                 '<div class="mq-pjump"><input id="mq-pg" inputmode="numeric" aria-label="رقم الصفحة" placeholder="' + ar(state.page) + '">' +
@@ -630,7 +633,7 @@ var App = (function () {
     var RECITE_ON = lsGet('mushaf.recite.v1', true) !== false;
     var IMG_ON = lsGet('mushaf.imgmode.v1', true) !== false;
     function setImg(on) { IMG_ON = !!on; lsSet('mushaf.imgmode.v1', IMG_ON); state.chrome = false; render(); }
-    var APP_VERSION = 'v35';
+    var APP_VERSION = 'v36';
     function pageBaseSize(avail) {
         if (pageBaseSize.w === avail) return pageBaseSize.v;
         var ck = lsGet('mushaf.base.v1', null);
